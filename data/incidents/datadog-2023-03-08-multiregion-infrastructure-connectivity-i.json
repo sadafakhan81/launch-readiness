@@ -2,11 +2,11 @@
   "id": "datadog-2023-03-08-multiregion-infrastructure-connectivity-i",
   "company": "Datadog",
   "url": "https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/",
-  "date": null,
+  "date": "2023-03-08",
   "dateHint": "2023-05-16",
-  "trigger": "",
-  "rootCause": "",
-  "impact": "",
-  "missingSafeguard": "",
-  "reviewed": false
+  "trigger": "A security update was applied automatically to many servers, and it knocked out their networking.",
+  "rootCause": "An old automatic update channel was still switched on, so the update bypassed the normal gradual rollout. It ran in the same default time window everywhere, so several regions failed at once.",
+  "impact": "Customers in five regions couldn't use the platform and their alerts stopped. It took about 27 hours to get every service running again.",
+  "missingSafeguard": "Turning off the old automatic update channel, so updates go through the normal gradual rollout.",
+  "reviewed": true
 }
