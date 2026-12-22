@@ -2,11 +2,11 @@
   "id": "datadog-2020-09-25-infrastructure-connectivity-issue",
   "company": "Datadog",
   "url": "https://www.datadoghq.com/blog/2020-09-25-infrastructure-connectivity-issue/",
-  "date": null,
+  "date": "2020-09-24",
   "dateHint": "2020-10-06",
-  "trigger": "",
-  "rootCause": "",
-  "impact": "",
-  "missingSafeguard": "",
-  "reviewed": false
+  "trigger": "An engineer did a routine restart of a small group of servers.",
+  "rootCause": "A change in August made the big system depend on the central directory, which almost every other service also relied on. When the big system flooded it with requests, they all failed together.",
+  "impact": "Customers in Datadog's US region got frequent page errors, and dashboards loaded only 10% to 40% of the time. The main outage lasted about 10 hours, and the last service recovered after about 12.5 hours.",
+  "missingSafeguard": "Services that keep working when the central directory is unavailable.",
+  "reviewed": true
 }
