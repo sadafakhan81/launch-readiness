@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/readiness.db*
+# Full articles belong to their publishers: keep them local
+data/text/*.txt
