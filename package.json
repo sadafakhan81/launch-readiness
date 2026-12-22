@@ -1,0 +1,17 @@
+{
+  "name": "launch-readiness",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "bun src/import.ts",
+    "draft": "bun src/draft.ts",
+    "templates": "bun src/templates.ts",
+    "check": "bun src/check.ts",
+    "db": "bun src/db.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,327 @@
+[
+  {
+    "id": "amazon-74876-2",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/74876-2/"
+  },
+  {
+    "id": "circleci-41890",
+    "company": "CircleCI",
+    "url": "https://discuss.circleci.com/t/incident-report-november-8-2021-jobs-stuck-in-a-not-running-state/41890"
+  },
+  {
+    "id": "circleci-53208",
+    "company": "CircleCI",
+    "url": "https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208"
+  },
+  {
+    "id": "cloudflare-cloudflare-outage-on-june-21-2022",
+    "company": "Cloudflare",
+    "url": "https://web.archive.org/web/20220621124002/https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-on-january-24th-2023",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-january-24th-2023/"
+  },
+  {
+    "id": "cloudflare-1-1-1-1-lookup-failures-on-october-4th-2023",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/1-1-1-1-lookup-failures-on-october-4th-2023/"
+  },
+  {
+    "id": "cloudflare-18-november-2025-outage",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/18-november-2025-outage/"
+  },
+  {
+    "id": "cloudflare-5-december-2025-outage",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/5-december-2025-outage/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-on-february-6-2025",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-february-6-2025/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-march-21-2025",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-march-21-2025/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-on-june-20-2024",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-june-20-2024/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-on-october-30-2023",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-october-30-2023/"
+  },
+  {
+    "id": "cloudflare-deep-dive-into-cloudflares-sept-12-dashboard-and",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/"
+  },
+  {
+    "id": "datadog-2020-09-25-infrastructure-connectivity-issue",
+    "company": "Datadog",
+    "url": "https://www.datadoghq.com/blog/2020-09-25-infrastructure-connectivity-issue/"
+  },
+  {
+    "id": "facebook-outage-details",
+    "company": "Facebook",
+    "url": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/"
+  },
+  {
+    "id": "github-dns-outage-post-mortem",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/the-library/dns-outage-post-mortem/"
+  },
+  {
+    "id": "github-github-availability-report-august-2024",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/company-news/github-availability-report-august-2024/"
+  },
+  {
+    "id": "google-details-of-google-cloud-gcve-incident",
+    "company": "Google",
+    "url": "https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident"
+  },
+  {
+    "id": "google-16007",
+    "company": "Google",
+    "url": "https://status.cloud.google.com/incident/compute/16007"
+  },
+  {
+    "id": "google-19009",
+    "company": "Google",
+    "url": "https://status.cloud.google.com/incident/cloud-networking/19009"
+  },
+  {
+    "id": "google-1xkab1kmlrh5g3v9zez7",
+    "company": "Google",
+    "url": "https://status.cloud.google.com/incidents/1xkAB1KmLrh5g3v9ZEZ7"
+  },
+  {
+    "id": "heroku-1091",
+    "company": "Heroku",
+    "url": "https://status.heroku.com/incidents/1091"
+  },
+  {
+    "id": "pagerduty-vbp7ht2647l8",
+    "company": "PagerDuty",
+    "url": "https://status.pagerduty.com/incidents/vbp7ht2647l8"
+  },
+  {
+    "id": "rust-lang-dns-outage-portmortem",
+    "company": "rust-lang",
+    "url": "https://blog.rust-lang.org/inside-rust/2023/02/08/dns-outage-portmortem.html"
+  },
+  {
+    "id": "rust-lang-crates-io-postmortem",
+    "company": "rust-lang",
+    "url": "https://blog.rust-lang.org/inside-rust/2023/07/21/crates-io-postmortem.html"
+  },
+  {
+    "id": "amazon-56489",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/56489/"
+  },
+  {
+    "id": "cloudflare-post-mortem-on-cloudflare-control-plane-and-analy",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/"
+  },
+  {
+    "id": "amazon-101925",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/101925/"
+  },
+  {
+    "id": "github-2018-10-30-oct21-post-incident-analysis",
+    "company": "GitHub",
+    "url": "https://blog.github.com/2018-10-30-oct21-post-incident-analysis/"
+  },
+  {
+    "id": "github-github-availability-report-october-2020",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/company-news/github-availability-report-october-2020/"
+  },
+  {
+    "id": "azure-summary-of-windows-azure-service-disruption-on-feb-29t",
+    "company": "Azure",
+    "url": "https://azure.microsoft.com/en-us/blog/summary-of-windows-azure-service-disruption-on-feb-29th-2012/"
+  },
+  {
+    "id": "mozilla-add-ons-outage-post-mortem-result",
+    "company": "Mozilla",
+    "url": "https://web.archive.org/web/20250303152906/https://hacks.mozilla.org/2019/07/add-ons-outage-post-mortem-result/"
+  },
+  {
+    "id": "circleci-53113",
+    "company": "CircleCI",
+    "url": "https://discuss.circleci.com/t/post-incident-report-april-4-2025-delays-in-starting-workflows/53113"
+  },
+  {
+    "id": "github-february-service-disruptions-post-incident-analysis",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/company-news/february-service-disruptions-post-incident-analysis/"
+  },
+  {
+    "id": "github-github-availability-report-may-2021",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/company-news/github-availability-report-may-2021/"
+  },
+  {
+    "id": "heroku-2558",
+    "company": "Heroku",
+    "url": "https://status.heroku.com/incidents/2558"
+  },
+  {
+    "id": "incident-io-write-up",
+    "company": "incident.io",
+    "url": "https://status.incident.io/incidents/01JRDFKAGE07YYDY0KZR137BX3/write-up"
+  },
+  {
+    "id": "amazon-41926",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/41926/"
+  },
+  {
+    "id": "amazon-65648",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/65648/"
+  },
+  {
+    "id": "amazon-680342",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/680342/"
+  },
+  {
+    "id": "amazon-11201",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/11201/"
+  },
+  {
+    "id": "amazon-12721",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/12721/"
+  },
+  {
+    "id": "amazon-061323",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/061323/"
+  },
+  {
+    "id": "amazon-073024",
+    "company": "Amazon",
+    "url": "https://aws.amazon.com/message/073024/"
+  },
+  {
+    "id": "atlassian-post-incident-review-april-2022-outage",
+    "company": "Atlassian",
+    "url": "https://www.atlassian.com/engineering/post-incident-review-april-2022-outage"
+  },
+  {
+    "id": "buildkite-outage-post-mortem-for-august-23rd-82b619a3679b",
+    "company": "Buildkite",
+    "url": "https://building.buildkite.com/outage-post-mortem-for-august-23rd-82b619a3679b"
+  },
+  {
+    "id": "circleci-40274",
+    "company": "CircleCI",
+    "url": "https://discuss.circleci.com/t/postmortem-may-21-2021-delay-in-starting-docker-jobs-machine-remote-docker-environments-blocked/40274"
+  },
+  {
+    "id": "circleci-dcqb3fykhgvg",
+    "company": "CircleCI",
+    "url": "https://status.circleci.com/incidents/dcqb3fykhgvg"
+  },
+  {
+    "id": "cloudflare-details-of-the-cloudflare-outage-on-july-2-2019",
+    "company": "Cloudflare",
+    "url": "https://web.archive.org/web/20211006055154/https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/"
+  },
+  {
+    "id": "cloudflare-cloudflare-incident-on-august-21-2025",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-august-21-2025/"
+  },
+  {
+    "id": "cloudflare-cloudflare-service-outage-june-12-2025",
+    "company": "Cloudflare",
+    "url": "https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/"
+  },
+  {
+    "id": "datadog-2023-03-08-multiregion-infrastructure-connectivity-i",
+    "company": "Datadog",
+    "url": "https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/"
+  },
+  {
+    "id": "fastly-summary-of-june-8-outage",
+    "company": "Fastly",
+    "url": "https://www.fastly.com/blog/summary-of-june-8-outage"
+  },
+  {
+    "id": "github-github-availability-report-october-2024",
+    "company": "GitHub",
+    "url": "https://github.blog/news-insights/company-news/github-availability-report-october-2024/"
+  },
+  {
+    "id": "gitlab-postmortem-of-database-outage-of-january-31",
+    "company": "Gitlab",
+    "url": "https://about.gitlab.com/2017/02/10/postmortem-of-database-outage-of-january-31/"
+  },
+  {
+    "id": "google-ow5i3ppk96rdumcb1ssw",
+    "company": "Google",
+    "url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW"
+  },
+  {
+    "id": "heroku-2017-02-15-filesystem-corruption-on-heroku-dynos",
+    "company": "Heroku",
+    "url": "https://engineering.heroku.com/blogs/2017-02-15-filesystem-corruption-on-heroku-dynos/"
+  },
+  {
+    "id": "heroku-2451",
+    "company": "Heroku",
+    "url": "https://status.heroku.com/incidents/2451"
+  },
+  {
+    "id": "honeycomb-incident-review-what-comes-up-must-first-go-down",
+    "company": "Honeycomb",
+    "url": "https://www.honeycomb.io/blog/incident-review-what-comes-up-must-first-go-down/"
+  },
+  {
+    "id": "incident-io-service-disruption-october-20th-2025",
+    "company": "incident.io",
+    "url": "https://incident.io/blog/service-disruption-october-20th-2025"
+  },
+  {
+    "id": "roblox-roblox-return-to-service-10-28-10-31-2021",
+    "company": "Roblox",
+    "url": "https://blog.roblox.com/2022/01/roblox-return-to-service-10-28-10-31-2021/"
+  },
+  {
+    "id": "sentry-transaction-id-wraparound-in-postgres",
+    "company": "Sentry",
+    "url": "https://blog.sentry.io/2015/07/23/transaction-id-wraparound-in-postgres"
+  },
+  {
+    "id": "slack-slacks-outage-on-january-4th-2021",
+    "company": "Slack",
+    "url": "https://slack.engineering/slacks-outage-on-january-4th-2021/"
+  },
+  {
+    "id": "slack-slacks-incident-on-2-22-22",
+    "company": "Slack",
+    "url": "https://slack.engineering/slacks-incident-on-2-22-22/"
+  },
+  {
+    "id": "stripe-outage-postmortem-2015-10-08-utc",
+    "company": "Stripe",
+    "url": "https://support.stripe.com/questions/outage-postmortem-2015-10-08-utc"
+  }
+]

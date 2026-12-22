@@ -1,0 +1,12 @@
+{
+  "id": "datadog-2023-03-08-multiregion-infrastructure-connectivity-i",
+  "company": "Datadog",
+  "url": "https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/",
+  "date": null,
+  "dateHint": "2023-05-16",
+  "trigger": "",
+  "rootCause": "",
+  "impact": "",
+  "missingSafeguard": "",
+  "reviewed": false
+}

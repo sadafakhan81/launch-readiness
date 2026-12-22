@@ -1,0 +1,12 @@
+{
+  "id": "datadog-2020-09-25-infrastructure-connectivity-issue",
+  "company": "Datadog",
+  "url": "https://www.datadoghq.com/blog/2020-09-25-infrastructure-connectivity-issue/",
+  "date": null,
+  "dateHint": "2020-10-06",
+  "trigger": "",
+  "rootCause": "",
+  "impact": "",
+  "missingSafeguard": "",
+  "reviewed": false
+}
