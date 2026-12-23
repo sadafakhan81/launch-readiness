@@ -1,0 +1,12 @@
+{
+  "id": "amazon-41926",
+  "company": "Amazon",
+  "url": "https://aws.amazon.com/message/41926/",
+  "date": "2017-02-28",
+  "dateHint": null,
+  "trigger": "An authorized S3 team member executed a command to remove servers, which was intended to be a small-scale operation.",
+  "rootCause": "The tool let one command remove too many servers too quickly, with nothing to stop it. Key parts of S3 had not been fully restarted in years, so recovery took longer than expected.",
+  "impact": "S3 customers in the Northern Virginia region could not store or retrieve files, and other AWS services that rely on S3 were affected. It lasted about 4 hours 17 minutes.",
+  "missingSafeguard": "A limit in the tool that refuses to remove servers when it would leave a system below the minimum it needs, and that removes them slowly.",
+  "reviewed": true
+}
