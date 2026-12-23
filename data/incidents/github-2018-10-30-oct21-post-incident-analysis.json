@@ -1,0 +1,39 @@
+{
+  "id": "github-2018-10-30-oct21-post-incident-analysis",
+  "company": "GitHub",
+  "url": "https://blog.github.com/2018-10-30-oct21-post-incident-analysis/",
+  "date": "2018-10-21",
+  "dateHint": "2018-10-30",
+  "trigger": "Routine maintenance work to replace failing 100G optical equipment resulted in the loss of connectivity between GitHub's US East Coast network hub and primary data center.",
+  "rootCause": "Orchestrator initiated leadership deselection due to a temporary network partition. This caused unsynchronized database states across data centers, preventing safe failover back to the East Coast as the database clusters contained writes not reflected in the other data center.",
+  "impact": "GitHub services were degraded for 24 hours and 11 minutes. Some information shown was out of date or inconsistent, and for most of the incident GitHub could not serve webhook events or build GitHub Pages sites.",
+  "missingSafeguard": "Configuration of Orchestrator should be adjusted to prevent the promotion of database primaries across regional boundaries, especially since cross-country latency was a contributing factor during this incident.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "October 21 post-incident analysis",
+      "Last week, GitHub experienced an incident that resulted in degraded service for 24 hours and 11 minutes."
+    ],
+    "trigger": [
+      "At 22:52 UTC on October 21, routine maintenance work to replace failing 100G optical equipment resulted in the loss of connectivity between our US East Coast network hub and our primary US East Coast data center."
+    ],
+    "rootCause": [
+      "At 22:52 UTC on October 21, routine maintenance work to replace failing 100G optical equipment resulted in the loss of connectivity between our US East Coast network hub and our primary US East Coast data center.",
+      "During the network partition described above, Orchestrator, which had been active in our primary data center, began a process of leadership deselection, according to Raft consensus.",
+      "The database servers in the US East Coast data center contained a brief period of writes that had not been replicated to the US West Coast facility.",
+      "Because the database clusters in both data centers now contained writes that were not present in the other data center, we were unable to fail the primary back over to the US East Coast data center safely."
+    ],
+    "impact": [
+      "Last week, GitHub experienced an incident that resulted in degraded service for 24 hours and 11 minutes.",
+      "While portions of our platform were not affected by this incident, multiple internal systems were affected which resulted in our displaying of information that was out of date and inconsistent.",
+      "For the majority of the incident, GitHub was also unable to serve webhook events or build and publish GitHub Pages sites.",
+      "We made an explicit choice to partially degrade site usability by pausing webhook delivery and GitHub Pages builds instead of jeopardizing data we had already received from users."
+    ],
+    "missingSafeguard": [
+      "It’s possible for Orchestrator to implement topologies that applications are unable to support, therefore care must be taken to align Orchestrator’s configuration with application-level expectations.",
+      "Adjust the configuration of Orchestrator to prevent the promotion of database primaries across regional boundaries.",
+      "Leader-election within a region is generally safe, but the sudden introduction of cross-country latency was a major contributing factor during this incident."
+    ]
+  }
+}

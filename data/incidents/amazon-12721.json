@@ -1,0 +1,39 @@
+{
+  "id": "amazon-12721",
+  "company": "Amazon",
+  "url": "https://aws.amazon.com/message/12721/",
+  "date": "2021-12-07",
+  "dateHint": null,
+  "trigger": "An automated activity to scale capacity of one of the AWS services hosted in the main AWS network.",
+  "rootCause": "A hidden bug stopped the networking clients from backing off when connections failed. When the scaling activity set off a surge of connections, they kept retrying and overwhelmed the devices between the internal and main networks. The congestion also cut off the monitoring data engineers needed to find the cause.",
+  "impact": "The EC2 APIs experienced increased error rates and latency from 7:33 AM PST, beginning recovery by 1:15 PM PST with full recovery for instance launches by 2:40 PM PST. Route 53 APIs were impaired from 7:30 AM PST to 2:30 PM PST, preventing DNS changes. Amazon Secure Token Service experienced elevated latencies, recovering fully by 4:28 PM PST.",
+  "missingSafeguard": "Client back-off that works during congestion. The clients had tested back-off behavior, but a hidden bug kept it from working in this event.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "We want to provide you with some additional information about the service disruption that occurred in the Northern Virginia (US-EAST-1) Region on December 7th, 2021."
+    ],
+    "trigger": [
+      "At 7:30 AM PST, an automated activity to scale capacity of one of the AWS services hosted in the main AWS network triggered an unexpected behavior from a large number of clients inside the internal network."
+    ],
+    "rootCause": [
+      "At 7:30 AM PST, an automated activity to scale capacity of one of the AWS services hosted in the main AWS network triggered an unexpected behavior from a large number of clients inside the internal network.",
+      "This resulted in a large surge of connection activity that overwhelmed the networking devices between the internal network and the main AWS network, resulting in delays for communication between these networks.",
+      "These delays increased latency and errors for services communicating between these networks, resulting in even more connection attempts and retries.",
+      "This congestion immediately impacted the availability of real-time monitoring data for our internal operations teams, which impaired their ability to find the source of congestion and resolve it.",
+      "Our networking clients have well tested request back-off behaviors that are designed to allow our systems to recover from these sorts of congestion events, but, a latent issue prevented these clients from adequately backing off during this event.",
+      "This code path has been in production for many years but the automated scaling activity triggered a previously unobserved behavior."
+    ],
+    "impact": [
+      "For example, while running EC2 instances were unaffected by this event, the EC2 APIs that customers use to launch new instances or to describe their current instances experienced increased error rates and latencies starting at 7:33 AM PST.",
+      "By 1:15 PM PST, as congestion was improving, EC2 API error rates and latencies began to improve, except for launches of new EC2 instances, which recovered by 2:40 PM PST.",
+      "Additionally, Route 53 APIs were impaired from 7:30 AM PST until 2:30 PM PST preventing customers from making changes to their DNS entries, but existing DNS entries and answers to DNS queries were not impacted during this event.",
+      "Amazon Secure Token Service (STS) experienced elevated latencies when providing credentials for third party identity providers via OpenID Connect (OIDC).",
+      "While latencies improved at 2:22 PM PST when the issue affecting network devices was addressed, full recovery for STS occurred at 4:28 PM PST."
+    ],
+    "missingSafeguard": [
+      "Our networking clients have well tested request back-off behaviors that are designed to allow our systems to recover from these sorts of congestion events, but, a latent issue prevented these clients from adequately backing off during this event."
+    ]
+  }
+}

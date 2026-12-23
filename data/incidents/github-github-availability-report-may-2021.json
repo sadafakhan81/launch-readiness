@@ -1,0 +1,36 @@
+{
+  "id": "github-github-availability-report-may-2021",
+  "company": "GitHub",
+  "url": "https://github.blog/news-insights/company-news/github-availability-report-may-2021/",
+  "date": "2021-05-16",
+  "dateHint": "2021-06-03",
+  "trigger": "A foreign key for scoped tokens exceeded max INT32.",
+  "rootCause": "The foreign key for scoped tokens was limited to INT32, which predated current linting checks. This resulted in high failure rates for GitHub Actions and GitHub Pages when the limit was exceeded.",
+  "impact": "GitHub Actions and GitHub Pages had high failure rates for 9 hours and 48 minutes. Some API operations and git commands such as push and pull that used scoped tokens also failed.",
+  "missingSafeguard": "Existing alerting and linting mechanisms were insufficient because they did not account for the foreign key that predated current linting. A manual audit of INT32 columns was initiated to prevent similar issues.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "May 16 07:17 UTC (lasting 9 hours 48 minutes)"
+    ],
+    "trigger": [
+      "This incident was caused when a foreign key for scoped tokens exceeded max INT32, which resulted in high failure rates for GitHub Actions and GitHub Pages."
+    ],
+    "impact": [
+      "May 16 07:17 UTC (lasting 9 hours 48 minutes)",
+      "This incident was caused when a foreign key for scoped tokens exceeded max INT32, which resulted in high failure rates for GitHub Actions and GitHub Pages.",
+      "It also prevented some access to operations against the GitHub API and low-level git commands, such as “push” and “pull”, using scoped tokens."
+    ],
+    "missingSafeguard": [
+      "Alerting and linting are already in place to help prevent integer overflows in the database.",
+      "Unfortunately, these mechanisms were not sufficient in this case due to it being a foreign key that predated our linting.",
+      "In response, we are manually auditing all our INT32 columns and investigating further improvements to our automation to help prevent these types of issues moving forward."
+    ],
+    "rootCause": [
+      "This incident was caused when a foreign key for scoped tokens exceeded max INT32, which resulted in high failure rates for GitHub Actions and GitHub Pages.",
+      "Alerting and linting are already in place to help prevent integer overflows in the database.",
+      "Unfortunately, these mechanisms were not sufficient in this case due to it being a foreign key that predated our linting."
+    ]
+  }
+}

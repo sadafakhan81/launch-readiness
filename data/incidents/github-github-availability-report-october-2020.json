@@ -1,0 +1,35 @@
+{
+  "id": "github-github-availability-report-october-2020",
+  "company": "GitHub",
+  "url": "https://github.blog/news-insights/company-news/github-availability-report-october-2020/",
+  "date": "2020-10-09",
+  "dateHint": "2020-11-04",
+  "trigger": "Reprovisioning ZooKeeper nodes during routine upgrades.",
+  "rootCause": "New hosts were introduced too quickly, leading to the election of a second leader and the creation of a logically distinct second ZooKeeper cluster. This caused a Kafka broker to connect to the wrong cluster and elect itself as the controller, resulting in two Kafka clusters with conflicting state information.",
+  "impact": "The incident affected issues, pull requests, webhooks, GitHub Actions, and GitHub Pages services, causing write failures for approximately 10% of requests to the background job service for 2 hours and 32 minutes. Users experienced significant queue backups but no background jobs were lost.",
+  "missingSafeguard": "An updated ZooKeeper provisioning checklist and the introduction of automation for maintenance would have prevented the overlapping cluster issue.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "October 9 21:30 UTC (lasting for two hours and 32 minutes)"
+    ],
+    "trigger": [
+      "While reprovisioning ZooKeeper nodes as a part of routine upgrades, new hosts were introduced too quickly, which resulted in the election of a second leader, effectively introducing a logically distinct second ZooKeeper cluster where there should have been only one."
+    ],
+    "rootCause": [
+      "While reprovisioning ZooKeeper nodes as a part of routine upgrades, new hosts were introduced too quickly, which resulted in the election of a second leader, effectively introducing a logically distinct second ZooKeeper cluster where there should have been only one.",
+      "While the ZooKeeper hosts were in this state, a single Kafka broker in the cluster that powers our internal background job system connected to the newly-formed second ZooKeeper cluster and elected itself as the Kafka controller.",
+      "At this point, there were two distinct Kafka clusters that were serving conflicting cluster state information to clients."
+    ],
+    "impact": [
+      "In October, we experienced one incident resulting in significant impact and degraded state of availability for issues, pull requests, webhooks, GitHub Actions, and GitHub Pages services.",
+      "October 9 21:30 UTC (lasting for two hours and 32 minutes)",
+      "This incorrect state caused write failures for approximately 10% of the requests to our background job service, resulting in a backup of jobs as we migrated traffic and worker capacity to our secondary job processing system.",
+      "No background jobs were lost during this incident."
+    ],
+    "missingSafeguard": [
+      "To avoid this class of failure in the future, we have updated our ZooKeeper provisioning checklist and plan on introducing automation to perform ZooKeeper and Kafka cluster maintenance."
+    ]
+  }
+}

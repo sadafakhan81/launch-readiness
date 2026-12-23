@@ -1,0 +1,39 @@
+{
+  "id": "facebook-outage-details",
+  "company": "Facebook",
+  "url": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+  "date": "2021-10-04",
+  "dateHint": "2021-10-05",
+  "trigger": "A maintenance command intended to assess global backbone capacity was issued.",
+  "rootCause": "A bug in the audit tool allowed a maintenance command to disconnect all connections in the backbone network. This resulted in the DNS servers declaring themselves unhealthy and withdrawing BGP advertisements, making them unreachable.",
+  "impact": "Facebook's data centers globally lost connectivity, making DNS servers unreachable, which made it impossible for the rest of the internet to find Facebook servers until engineers physically accessed data centers to restore service.",
+  "missingSafeguard": "A reliable audit mechanism that validates the impact of critical commands could have prevented the disconnection of the backbone network.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Now that our platforms are up and running as usual after yesterday’s outage, I thought it would be worth sharing a little more detail on what happened and why — and most importantly, how we’re learning from it.",
+      "During one of these routine maintenance jobs, a command was issued with the intention to assess the availability of global backbone capacity, which unintentionally took down all the connections in our backbone network, effectively disconnecting Facebook data centers globally."
+    ],
+    "trigger": [
+      "During one of these routine maintenance jobs, a command was issued with the intention to assess the availability of global backbone capacity, which unintentionally took down all the connections in our backbone network, effectively disconnecting Facebook data centers globally."
+    ],
+    "rootCause": [
+      "Our systems are designed to audit commands like these to prevent mistakes like this, but a bug in that audit tool prevented it from properly stopping the command.",
+      "This change caused a complete disconnection of our server connections between our data centers and the internet.",
+      "In the recent outage the entire backbone was removed from operation, making these locations declare themselves unhealthy and withdraw those BGP advertisements.",
+      "The end result was that our DNS servers became unreachable even though they were still operational."
+    ],
+    "impact": [
+      "During one of these routine maintenance jobs, a command was issued with the intention to assess the availability of global backbone capacity, which unintentionally took down all the connections in our backbone network, effectively disconnecting Facebook data centers globally.",
+      "In the recent outage the entire backbone was removed from operation, making these locations declare themselves unhealthy and withdraw those BGP advertisements.",
+      "The end result was that our DNS servers became unreachable even though they were still operational.",
+      "This made it impossible for the rest of the internet to find our servers.",
+      "Our primary and out-of-band network access was down, so we sent engineers onsite to the data centers to have them debug the issue and restart the systems.",
+      "Only then could we confirm the issue and bring our backbone back online."
+    ],
+    "missingSafeguard": [
+      "Our systems are designed to audit commands like these to prevent mistakes like this, but a bug in that audit tool prevented it from properly stopping the command."
+    ]
+  }
+}

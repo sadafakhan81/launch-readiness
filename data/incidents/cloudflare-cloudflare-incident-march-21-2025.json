@@ -1,0 +1,45 @@
+{
+  "id": "cloudflare-cloudflare-incident-march-21-2025",
+  "company": "Cloudflare",
+  "url": "https://blog.cloudflare.com/cloudflare-incident-march-21-2025/",
+  "date": "2025-03-21",
+  "dateHint": "2025-03-25",
+  "trigger": "Credential rotation for the R2 Gateway service leading to wrong deployment.",
+  "rootCause": "The new credentials were deployed to a development instance instead of production due to omission of the --env parameter. This led the production R2 Gateway service to use old credentials which were then deleted, causing authentication failures.",
+  "impact": "100% of write operations and approximately 35% of read operations to R2 failed globally for 1 hour and 7 minutes. Services like Cache Reserve, Images, Stream, and Vectorize experienced disruptions.",
+  "missingSafeguard": "Explicit confirmation of which credentials are being used by the R2 Gateway service with logging tags, before old credentials are deleted.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Multiple Cloudflare services, including R2 object storage, experienced an elevated rate of errors for 1 hour and 7 minutes on March 21, 2025 (starting at 21:38 UTC and ending 22:45 UTC)."
+    ],
+    "trigger": [
+      "While rotating credentials used by the R2 Gateway service (R2's API frontend) to authenticate with our storage infrastructure, the R2 engineering team inadvertently deployed the new credentials (ID and key pair) to a development instance of the service instead of production.",
+      "Note: We later discovered the --env parameter was inadvertently omitted for both Wrangler commands.",
+      "Note: This was the wrong Worker, the production environment should have been explicitly set.",
+      "In this case, due to human error, we inadvertently omitted the --env parameter and deployed the new storage credentials to the wrong Worker (default environment instead of production)."
+    ],
+    "rootCause": [
+      "While rotating credentials used by the R2 Gateway service (R2's API frontend) to authenticate with our storage infrastructure, the R2 engineering team inadvertently deployed the new credentials (ID and key pair) to a development instance of the service instead of production.",
+      "When the old credentials were deleted from our storage infrastructure (as part of the key rotation process), the production R2 Gateway service did not have access to the new credentials.",
+      "This resulted in credentials being deployed to the Worker assigned to the default environment instead of the Worker assigned to the production environment.",
+      "In this case, due to human error, we inadvertently omitted the --env parameter and deployed the new storage credentials to the wrong Worker (default environment instead of production).",
+      "The action we took on step 4 above to remove the old credentials from our storage infrastructure caused authentication errors, as the R2 Gateway production Worker still had the old credentials."
+    ],
+    "impact": [
+      "Multiple Cloudflare services, including R2 object storage, experienced an elevated rate of errors for 1 hour and 7 minutes on March 21, 2025 (starting at 21:38 UTC and ending 22:45 UTC).",
+      "During the incident window, 100% of write operations failed and approximately 35% of read operations to R2 failed globally.",
+      "Although this incident started with R2, it impacted other Cloudflare services including Cache Reserve, Images, Log Delivery, Stream, and Vectorize.",
+      "Cache Reserve",
+      "Images",
+      "Stream",
+      "Vectorize"
+    ],
+    "missingSafeguard": [
+      "Next steps",
+      "Added logging tags that include the suffix of the credential ID the R2 Gateway Worker uses to authenticate with our storage infrastructure.",
+      "Related to the above step, our internal processes now require explicit confirmation that the suffix of the new token ID matches logs from our storage infrastructure before deleting the previous token."
+    ]
+  }
+}

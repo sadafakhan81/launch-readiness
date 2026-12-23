@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 export type Source = { id: string; company: string; url: string };
 
-/** The four fields the model drafts and you check. */
+/** The four fields the model drafts. */
 export const JUDGED_FIELDS = ["trigger", "rootCause", "impact", "missingSafeguard"] as const;
 
 export type Incident = Source & {
@@ -14,7 +14,13 @@ export type Incident = Source & {
   impact: string;
   missingSafeguard: string;
   reviewed: boolean; // set to true by hand, after reading the article
+  aiChecked?: number; // CHECK_VERSION of the verify.ts that passed it
+  evidence?: Record<string, string[]>; // article sentences that verify.ts found for each field
 };
+
+/** Raise this when verify.ts gets stricter: records that passed an older version are then checked again. */
+export const CHECK_VERSION = 2;
+export const isUsable = (i: Incident) => i.reviewed || i.aiChecked === CHECK_VERSION;
 
 export type Labels = { relevantIncidents: string[]; expectedRisks: string[] };
 

@@ -1,0 +1,40 @@
+{
+  "id": "cloudflare-cloudflare-outage-on-june-21-2022",
+  "company": "Cloudflare",
+  "url": "https://web.archive.org/web/20220621124002/https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/",
+  "date": "2022-06-21",
+  "dateHint": "2022-06-21",
+  "trigger": "Change to the network configuration during a project to increase resilience at busy locations.",
+  "rootCause": "A re-ordering of BGP policy terms caused the withdrawal of critical site-local prefixes. This removed direct access and impaired internal routing, culminating in overloaded compute clusters.",
+  "impact": "50% of global requests were affected. Services became inaccessible at 06:27 UTC, with all data centers back online by 07:42 UTC, totaling 1 hour and 15 minutes of downtime.",
+  "missingSafeguard": "Staggered rollouts did not include MCP-specific tests at initial steps. Automation with commit-confirm rollback was not yet implemented.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Cloudflare outage on June 21, 2022",
+      "Today, June 21, 2022, Cloudflare suffered an outage that affected traffic in 19 of our data centers."
+    ],
+    "trigger": [
+      "This outage was caused by a change that was part of a long-running project to increase resilience in our busiest locations.",
+      "A change to the network configuration in those locations caused an outage which started at 06:27 UTC."
+    ],
+    "rootCause": [
+      "While deploying a change to our prefix advertisement policies, a re-ordering of terms caused us to withdraw a critical subset of prefixes.",
+      "As this term is now before the site-local terms, we immediately stopped advertising our site-local prefixes, removing our direct access to all the impacted locations, as well as removing the ability of our servers to reach origin servers.",
+      "On top of the inability to contact origins, the removal of these site-local prefixes also caused our internal load balancing system Multimog (a variation of our Unimog load-balancer) to stop working, as it could no longer forward requests between the servers in our MCPs.",
+      "This meant that our smaller compute clusters in an MCP received the same amount of traffic as our largest clusters, causing the smaller ones to overload."
+    ],
+    "missingSafeguard": [
+      "While we did use a stagger procedure for this change, the stagger policy did not include an MCP data center until the final step.",
+      "Change procedures and automation need to include MCP-specific test and deploy procedures to ensure there are no unintended consequences.",
+      "Automation: There are several opportunities in our automation suite that would mitigate some or all of the impact seen from this event.",
+      "Primarily, we will be concentrating on automation improvements that enforce an improved stagger policy for rollouts of network configuration and provide an automated “commit-confirm” rollback."
+    ],
+    "impact": [
+      "A change to the network configuration in those locations caused an outage which started at 06:27 UTC.",
+      "At 06:58 UTC the first data center was brought back online and by 07:42 UTC all data centers were online and working correctly.",
+      "Even though these locations are only 4% of our total network, the outage impacted 50% of total requests."
+    ]
+  }
+}

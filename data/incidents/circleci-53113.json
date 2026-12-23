@@ -1,0 +1,32 @@
+{
+  "id": "circleci-53113",
+  "company": "CircleCI",
+  "url": "https://discuss.circleci.com/t/post-incident-report-april-4-2025-delays-in-starting-workflows/53113",
+  "date": "2025-04-03",
+  "dateHint": "2025-04-16",
+  "trigger": "An upgrade to the service responsible for workflows, started at about 22:00 UTC.",
+  "rootCause": "The analyze operation to rebuild the database’s statistics table was executed too early and became stale due to a second major version upgrade within the same deployment. This resulted in all queries hitting the disk because the database statistics tables were not updated, affecting performance.",
+  "impact": "Customers experienced increased latency and errors with starting and canceling workflows and jobs from 22:08 to 23:45 UTC on April 3, 2025, lasting a total of 1 hour and 37 minutes.",
+  "missingSafeguard": "Adding automated tests and manual checkpoints before migrations to identify and resolve issues prior to deployment.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On April 3, 2025, from 22:08 UTC to 23:45 UTC, CircleCI customers experienced increased latency and some failures with starting and canceling workflows and jobs."
+    ],
+    "rootCause": [
+      "At 22:41, it was observed that all queries on the new database were hitting disk, which indicated that the database statistics tables had not updated.",
+      "The root cause was determined to be that the analyze operation to rebuild the database’s statistics table, which is used for indexes, had been executed too early in the operation and was made stale by a second major version upgrade within the same deployment."
+    ],
+    "impact": [
+      "On April 3, 2025, from 22:08 UTC to 23:45 UTC, CircleCI customers experienced increased latency and some failures with starting and canceling workflows and jobs.",
+      "At 23:45 it was determined that the workflow queue was back to normal operating levels, and no further errors were observed."
+    ],
+    "missingSafeguard": [
+      "Before any additional migrations are run, the team will add additional automated tests and manual checkpoints throughout the process to identify and resolve issues before the blue/green cutover."
+    ],
+    "trigger": [
+      "At approximately 22:00 on April 4, we initiated an upgrade to the service responsible for workflows."
+    ]
+  }
+}

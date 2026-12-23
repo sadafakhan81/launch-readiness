@@ -1,0 +1,38 @@
+{
+  "id": "cloudflare-post-mortem-on-cloudflare-control-plane-and-analy",
+  "company": "Cloudflare",
+  "url": "https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/",
+  "date": "2023-11-02",
+  "dateHint": "2023-11-04",
+  "trigger": "A ground fault in a transformer at the PDX-04 data center.",
+  "rootCause": "The control plane and analytics systems had dependencies on services running exclusively in PDX-04. Critical services like Kafka and ClickHouse, were supposed to be part of the high availability cluster but ended up having tight dependencies only available in PDX-04. These dependencies failed to handle the facility failure gracefully.",
+  "impact": "Cloudflare's control plane and analytics services were affected from November 2 at 11:44 UTC until November 4 at 04:25 UTC. Customers experienced unavailability of logging services and intermittent errors across various products.",
+  "missingSafeguard": "Rigorous chaos testing, including the complete removal of each core data center facility, to identify dependencies and prevent failures when a single facility goes offline.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Beginning on Thursday, November 2, 2023, at 11:43 UTC Cloudflare's control plane and analytics services experienced an outage."
+    ],
+    "impact": [
+      "The incident lasted from November 2 at 11:44 UTC until November 4 at 04:25 UTC.",
+      "However, other services took longer to restore and customers that used them may have seen issues until we fully resolved the incident.",
+      "Our raw log services were unavailable for most customers for the duration of the incident.",
+      "During this period, customers of most products would have seen intermittent errors when making modifications through our dashboard or API.",
+      "For most customers, because we also store analytics in our European core data centers, you should see no data loss in most analytics across our dashboard and APIs.",
+      "For customers that use our log push feature, your logs will not have been processed for the majority of the event, so anything you did not receive will not be recovered."
+    ],
+    "trigger": [
+      "At approximately 11:40 UTC, there was a ground fault on a PGE transformer at PDX-04."
+    ],
+    "rootCause": [
+      "Unfortunately, we discovered that a subset of services that were supposed to be on the high availability cluster had dependencies on services exclusively running in PDX-04.",
+      "In particular, two critical services that process logs and power our analytics — Kafka and ClickHouse — were only available in PDX-04 but had services that depended on them that were running in the high availability cluster.",
+      "Those dependencies shouldn’t have been so tight, should have failed more gracefully, and we should have caught them."
+    ],
+    "missingSafeguard": [
+      "Test the blast radius of system failures and minimize the number of services that are impacted by a failure",
+      "Implement more rigorous chaos testing of all data center functions including the full removal of each of our core data center facilities"
+    ]
+  }
+}

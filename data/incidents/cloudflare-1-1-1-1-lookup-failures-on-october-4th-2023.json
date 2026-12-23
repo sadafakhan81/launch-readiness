@@ -1,0 +1,39 @@
+{
+  "id": "cloudflare-1-1-1-1-lookup-failures-on-october-4th-2023",
+  "company": "Cloudflare",
+  "url": "https://blog.cloudflare.com/1-1-1-1-lookup-failures-on-october-4th-2023/",
+  "date": "2023-10-04",
+  "dateHint": "2023-10-04",
+  "trigger": "Expiration of DNSSEC signatures in the cached root zone file from 21 September.",
+  "rootCause": "Internal software error in 1.1.1.1 resolver systems prevented parsing of the new ZONEMD record, causing reliance on an outdated root zone version until DNSSEC signatures expired.",
+  "impact": "Users experienced increased SERVFAIL responses from 07:00 to 11:00 UTC, with peak rates at 15%. The impact was mainly felt in large data centers like Ashburn, Frankfurt, and Singapore.",
+  "missingSafeguard": "Adding alerts to notify when static_zone serves a stale root zone file to prevent unnoticed usage of outdated data.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On 4 October 2023, Cloudflare experienced DNS resolution problems starting at 07:00 UTC and ending at 11:00 UTC.",
+      "On 4 October 2023 at 07:00 UTC, the DNSSEC signatures in the version of the root zone from 21 September expired."
+    ],
+    "trigger": [
+      "On 4 October 2023 at 07:00 UTC, the DNSSEC signatures in the version of the root zone from 21 September expired."
+    ],
+    "rootCause": [
+      "However, the 1.1.1.1 resolver systems that make use of that data had problems parsing the ZONEMD record.",
+      "Because zones must be loaded and served in their entirety, the system’s failure to parse ZONEMD meant the new versions of the root zone were not used in Cloudflare’s resolver systems.",
+      "However, others continued to rely on the known working version of the root zone still available in their memory cache, which was the version pulled on 21 September before the change.",
+      "On 4 October 2023 at 07:00 UTC, the DNSSEC signatures in the version of the root zone from 21 September expired.",
+      "Because there was no newer version that the Cloudflare resolver systems were able to use, some of Cloudflare’s resolver systems stopped being able to validate DNSSEC signatures and as a result started sending error responses (SERVFAIL)."
+    ],
+    "impact": [
+      "On 4 October 2023, Cloudflare experienced DNS resolution problems starting at 07:00 UTC and ending at 11:00 UTC.",
+      "Some users of 1.1.1.1 or products like WARP, Zero Trust, or third party DNS resolvers which use 1.1.1.1 may have received SERVFAIL DNS responses to valid queries.",
+      "The rate at which Cloudflare resolvers generated SERVFAIL responses grew by 12%.",
+      "During the incident the amount of SERVFAILs peaked at 15% of total queries, although the impact was not evenly distributed around the world and was mainly concentrated in our larger data centers like Ashburn, Virginia; Frankfurt, Germany; and Singapore."
+    ],
+    "missingSafeguard": [
+      "Visibility: We’re adding alerts to notify when static_zone serves a stale root zone file.",
+      "It should not have been the case that serving a stale root zone file went unnoticed for as long as it did."
+    ]
+  }
+}

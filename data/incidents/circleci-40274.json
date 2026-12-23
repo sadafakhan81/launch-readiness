@@ -1,0 +1,37 @@
+{
+  "id": "circleci-40274",
+  "company": "CircleCI",
+  "url": "https://discuss.circleci.com/t/postmortem-may-21-2021-delay-in-starting-docker-jobs-machine-remote-docker-environments-blocked/40274",
+  "date": "2021-05-21",
+  "dateHint": "2021-06-03",
+  "trigger": "The upgrade to RabbitMQ 3.8.16 from 3.8.9 on May 20, 2021.",
+  "rootCause": "An acknowledgment timeout in the new version applied to all queue types, not just quorum queues. The consumers on the queue that cleans up VMs dropped to zero, so those VMs stopped being deleted.",
+  "impact": "CircleCI customers running Docker, Machine executor and remote Docker jobs had delayed or blocked pipelines for about 11 hours 48 minutes, from 13:30 UTC on May 21 to 01:18 UTC on May 22, 2021.",
+  "missingSafeguard": "An alert that fires while a queue keeps growing. The existing alert was misconfigured and only notified once a threshold was reached.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Postmortem: May 21, 2021 - Delay in starting Docker Jobs.",
+      "Starting on May 21, 2021, at 13:30, UTC CircleCI customers running Docker, Machine executor (which includes Windows, Mac, Arm, and GPU) and remote Docker jobs experienced delayed or blocked pipelines."
+    ],
+    "trigger": [
+      "Contributing Event:",
+      "On May 20th, we upgraded RabbitMQ from 3.8.9 to 3.8.16 as part of routine upgrades."
+    ],
+    "rootCause": [
+      "On reviewing the GitHub issue and the code involved, we learned the change affected all queue types, not just quorum queues.",
+      "This upgrade therefore resulted in some messages hitting the acknowledgment timeout, and the RabbitMQ channel associated with the corresponding consumer to be closed.",
+      "This caused the number of consumers on one queue in particular to drop over time, eventually hitting zero consumers.",
+      "This queue is used to asynchronously clean up VMs in a specific region, and the loss of consumers meant we stopped deleting those VMs."
+    ],
+    "impact": [
+      "Starting on May 21, 2021, at 13:30, UTC CircleCI customers running Docker, Machine executor (which includes Windows, Mac, Arm, and GPU) and remote Docker jobs experienced delayed or blocked pipelines.",
+      "This incident lasted until May 22, 2021, at 01:18 UTC."
+    ],
+    "missingSafeguard": [
+      "At 10:11, an alert was triggered informing us that one of the queues used to destroy VMs was backing up.",
+      "Unfortunately, this alert was misconfigured and only set to notify once a threshold was reached and not if the queue continued to rise."
+    ]
+  }
+}

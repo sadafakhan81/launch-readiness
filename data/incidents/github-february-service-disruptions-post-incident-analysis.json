@@ -1,0 +1,33 @@
+{
+  "id": "github-february-service-disruptions-post-incident-analysis",
+  "company": "GitHub",
+  "url": "https://github.blog/news-insights/company-news/february-service-disruptions-post-incident-analysis/",
+  "date": "2020-02-19",
+  "dateHint": "2020-03-26",
+  "trigger": "An unexpectedly resource-intensive query ran against the mysql1 database cluster.",
+  "rootCause": "The query intended for the read replica was accidentally sent to the master, causing pressure beyond capacity and overloading ProxySQL.",
+  "impact": "GitHub services were degraded for 52 minutes on February 19. It was one of four events that together degraded service for 8 hours and 14 minutes.",
+  "missingSafeguard": "System integration and performance testing at realistic load levels before deploying fully to production.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "2020, February 19 15:17 UTC (lasting for 52 minutes)",
+      "At this time, an unexpectedly resource-intensive query began running against our mysql1 database cluster."
+    ],
+    "trigger": [
+      "At this time, an unexpectedly resource-intensive query began running against our mysql1 database cluster."
+    ],
+    "rootCause": [
+      "The intent was to run this load against our read replica pool at a much lower frequency, but we inadvertently sent this traffic to the master of the cluster, increasing the pressure on that host beyond surplus capacity.",
+      "This pressure overloaded ProxySQL, which is responsible for connection pooling, resulting in an inability to consistently perform queries."
+    ],
+    "impact": [
+      "In late February, GitHub experienced multiple service interruptions that resulted in degraded service for a total of eight hours and 14 minutes over four distinct events.",
+      "2020, February 19 15:17 UTC (lasting for 52 minutes)"
+    ],
+    "missingSafeguard": [
+      "It’s clear to us that we need better system integration and performance testing at realistic load levels in some areas before fully deploying to production."
+    ]
+  }
+}

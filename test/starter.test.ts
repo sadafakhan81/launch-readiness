@@ -4,8 +4,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { agreement, checkIncidents, checkPlans } from "../src/check.ts";
-import { isDate, writeJson, type Incident, type Plan } from "../src/files.ts";
+import { CHECK_VERSION, isDate, isUsable, writeJson, type Incident, type Plan } from "../src/files.ts";
 import { extract } from "../src/import.ts";
+import { sentences } from "../src/verify.ts";
 
 const incident = (id: string, date: string, company = "Acme"): Incident => ({
   id, company, url: "https://example.com", date, dateHint: null,
@@ -30,6 +31,13 @@ test("no-precedent plans need no origin and no incidents", () => {
 });
 test("reviewed incidents must be complete", () =>
   expect(checkIncidents([{ ...incidents[0]!, impact: " " }]).join()).toContain("impact is empty"));
+test("articles split into sentences", () =>
+  expect(sentences("It broke at 11:48 PM. We fixed v1.2 fast.\n\nNext part")).toEqual(["It broke at 11:48 PM.", "We fixed v1.2 fast.", "Next part"]));
+test("records from an older checker must be checked again", () => {
+  const old = { ...incidents[0]!, reviewed: false, aiChecked: true as unknown as number };
+  expect(isUsable(old)).toBe(false);
+  expect(isUsable({ ...old, aiChecked: CHECK_VERSION })).toBe(true);
+});
 test("agreement", () => {
   expect(agreement(["a", "b"], ["b", "c"])).toBeCloseTo(1 / 3);
   expect(agreement([], [])).toBe(1);
@@ -54,6 +62,7 @@ test("the article wins over menus, unless it is too short to be the article", as
 
 // Whole pipeline, with a local server standing in for the web and the LLM.
 let dir: string;
+let cited = 1, rejections = 0, judged = 0;
 let server: ReturnType<typeof Bun.serve>;
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), "readiness-"));
@@ -65,9 +74,15 @@ beforeAll(async () => {
       const { pathname } = new URL(req.url);
       if (pathname === "/good" || pathname.startsWith("/archive/")) return pathname.endsWith("/gone") ? new Response("", { status: 404 }) : new Response(page, html);
       if (pathname === "/v1/responses") {
-        const body = (await req.json()) as { text: { format: { strict: boolean } } };
+        const body = (await req.json()) as { text: { format: { strict: boolean; name: string } } };
         expect(body.text.format.strict).toBe(true);
-        const answer = { date: "2024-05-06", trigger: "drafted", rootCause: "drafted", impact: null, missingSafeguard: "drafted" };
+        const each = (v: (f: string) => unknown) => Object.fromEntries(["date", "trigger", "rootCause", "impact", "missingSafeguard"].map((f) => [f, v(f)]));
+        const answer = {
+          incident: each((f) => (f === "date" ? "2024-05-06" : f === "impact" ? null : "drafted")),
+          proof: each((f) => ({ value: f === "date" ? "2024-05-07" : "proven", sentences: [cited] })),
+          verdict: each((f) => ({ facts: [{ fact: "a", reason: "ok", holds: true }, { fact: "b", reason: "wrong service", holds: f !== "impact" || judged >= rejections }] })),
+        }[body.text.format.name];
+        if (body.text.format.name === "verdict") judged++;
         return Response.json({ output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: JSON.stringify(answer) }] }] });
       }
       return new Response("", { status: 404 });
@@ -76,8 +91,8 @@ beforeAll(async () => {
 });
 afterAll(async () => { server.stop(true); await rm(dir, { recursive: true }); });
 
-const run = async (script: string) => {
-  const p = Bun.spawn([process.execPath, join(import.meta.dir, "../src", script)], {
+const run = async (script: string, ...args: string[]) => {
+  const p = Bun.spawn([process.execPath, join(import.meta.dir, "../src", script), ...args], {
     env: { ...process.env, READINESS_DATA: dir, ARCHIVE_URL: `${server.url}archive/`, OPENAI_BASE_URL: `${server.url}v1`, OPENAI_API_KEY: "test", OPENAI_MODEL: "test", NO_PROXY: "localhost,127.0.0.1", no_proxy: "localhost,127.0.0.1" },
     stdout: "pipe", stderr: "pipe",
   });
@@ -98,21 +113,36 @@ test("import, draft, check and db work end to end", async () => {
 
   await writeJson(join(dir, "incidents/good.json"), { ...(await record("good")), trigger: "my words" });
   expect((await run("import.ts")).out).toContain("0 added, 2 already there");
+  expect((await run("draft.ts", "zero")).code).toBe(1);
+  expect((await run("draft.ts", "1")).out).toContain("1 drafted, 0 failed");
   expect((await run("draft.ts")).code).toBe(0);
   const good = await record("good");
   expect([good.trigger, good.rootCause, good.impact, good.date, good.reviewed]).toEqual(["my words", "drafted", "", "2024-05-06", false]);
 
+  cited = 999;
+  expect((await run("verify.ts", "1")).out).toContain("no sentence in the article proves this");
+  expect(judged).toBe(0);
+  cited = 1; rejections = 3;
+  expect((await run("verify.ts", "1")).out).toContain('impact: "b" is not proven: wrong service');
+  expect(judged).toBe(3);
+  expect((await record("archived")).trigger).toBe("drafted");
+  judged = 0; rejections = 1;
+  expect((await run("verify.ts", "1")).out).toContain("1 passed, 0 left out");
+  expect(judged).toBe(2);
+  const archived = await record("archived");
+  expect([archived.trigger, archived.date, archived.aiChecked, archived.reviewed, archived.evidence?.impact]).toEqual(["proven", "2024-05-07", CHECK_VERSION, false, ["The deploy broke things."]]);
+
   await writeJson(join(dir, "incidents/good.json"), { ...good, reviewed: true });
   expect((await run("db.ts")).out).toContain("impact is empty");
   await writeJson(join(dir, "incidents/good.json"), { ...good, impact: "x", reviewed: true });
-  expect((await run("db.ts")).out).toContain("1 reviewed incidents");
+  expect((await run("db.ts")).out).toContain("2 checked incidents");
   const db = new Database(join(dir, "readiness.db"), { readonly: true });
-  expect(db.query("SELECT id FROM incidents").all()).toEqual([{ id: "good" }]);
+  expect(db.query("SELECT id, checked_by FROM incidents ORDER BY id").all()).toEqual([{ id: "archived", checked_by: "ai" }, { id: "good", checked_by: "person" }]);
   db.close();
 
   expect((await run("templates.ts")).out).toContain("20 files created");
   expect((await run("templates.ts")).out).toContain("0 files created");
   const check = await run("check.ts");
   expect(check.code).toBe(1);
-  expect(check.out).toContain("1 of 50 incidents reviewed");
+  expect(check.out).toContain("2 of 30 incidents checked");
 });

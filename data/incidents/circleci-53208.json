@@ -1,0 +1,37 @@
+{
+  "id": "circleci-53208",
+  "company": "CircleCI",
+  "url": "https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208",
+  "date": "2025-04-04",
+  "dateHint": "2025-05-02",
+  "trigger": "An inadvertently applied WAF rule that blocked legitimate traffic to CircleCI services.",
+  "rootCause": "A misconfiguration in IAM controls allowed a specific role to make changes to WAF settings without using the infrastructure-as-code tooling. During routine security monitoring, an operator manually modified WAF configuration, blocking legitimate traffic.",
+  "impact": "Customers were unable to access CircleCI's UI and initiate new builds for approximately 1 hour and 33 minutes, from 00:16 to 01:49 UTC.",
+  "missingSafeguard": "Strict access policies that stop anyone from changing infrastructure outside the infrastructure-as-code pipeline.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On April 4, 2025, from 00:16 to 01:49 UTC (approximately 1 hour and 33 minutes), CircleCI experienced a service disruption affecting both our user interface and build capabilities."
+    ],
+    "trigger": [
+      "The incident was caused by an inadvertently applied Web Application Firewall (WAF) rule that blocked legitimate traffic to CircleCI services.",
+      "00:16: A WAF rule was inadvertently introduced that began blocking legitimate traffic to CircleCI services."
+    ],
+    "rootCause": [
+      "While we manage all our infrastructure, including WAF, almost entirely with Terraform, we discovered during this incident a misconfiguration in IAM controls that allowed a specific role to make changes without using our infrastructure-as-code tooling.",
+      "As a result, while investigating routine security monitoring, an operator manually modified WAF configuration, believing they were taking read-only actions.",
+      "The resulting change blocked legitimate traffic to our services."
+    ],
+    "impact": [
+      "On April 4, 2025, from 00:16 to 01:49 UTC (approximately 1 hour and 33 minutes), CircleCI experienced a service disruption affecting both our user interface and build capabilities.",
+      "During this time, customers were unable to access the CircleCI UI or initiate new builds."
+    ],
+    "missingSafeguard": [
+      "While we manage all our infrastructure, including WAF, almost entirely with Terraform, we discovered during this incident a misconfiguration in IAM controls that allowed a specific role to make changes without using our infrastructure-as-code tooling.",
+      "While this safeguard was invaluable, it was nearly 80 minutes between the initial change and the detection.",
+      "We have implemented stricter IAM policies that prevent direct modification of infrastructure managed by our infrastructure-as-code pipeline.",
+      "We are also adding technical guardrails to ensure all configuration management follows this approach, which helps prevent human error and provides better visibility into changes."
+    ]
+  }
+}

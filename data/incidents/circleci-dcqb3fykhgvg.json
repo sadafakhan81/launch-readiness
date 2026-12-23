@@ -1,0 +1,35 @@
+{
+  "id": "circleci-dcqb3fykhgvg",
+  "company": "CircleCI",
+  "url": "https://status.circleci.com/incidents/dcqb3fykhgvg",
+  "date": "2023-03-14",
+  "dateHint": null,
+  "trigger": "A Kubernetes upgrade was attempted on March 14, 2023, at approximately 17:40 UTC.",
+  "rootCause": "The upgrade caused a version mismatch between kubelet and kube-proxy. This led to 'Sync failed' errors in kube-proxy, which corrupted iptables rules on multiple nodes and resulted in widespread networking failures.",
+  "impact": "All customer pipelines were delayed from 18:00 UTC on March 14, 2023, until approximately 01:27 UTC on March 15, 2023. Subsequent incidents caused delays in GitHub checks until 13:15 UTC on March 15, 2023.",
+  "missingSafeguard": "Enhancing the Kubernetes upgrade process to mitigate the risk of networking failures during upgrades.",
+  "reviewed": false,
+  "aiChecked": 0,
+  "evidence": {
+    "date": [
+      "Incident Report: 2023-03-14 - Delays Starting Jobs"
+    ],
+    "trigger": [
+      "After reviewing and adjusting the plan to limit the blast radius, at approximately 17:40 UTC on March 14th, we attempted a different approach to upgrading these components."
+    ],
+    "rootCause": [
+      "In short, an ongoing Kubernetes upgrade created a version mismatch between kubelet and kubeproxy, leading to widespread networking failures in our main production cluster.",
+      "Upon review, we identified that at the onset of the incident, kube-proxy, a network proxy running on every node in the Kubernetes cluster had a spike of \"Sync failed\" errors.",
+      "These errors increased as more changes to pods and services were introduced during the upgrade process and on March 14th, as we resumed the upgrade, a spike in sync errors left the iptables on multiple nodes in a very corrupted state."
+    ],
+    "impact": [
+      "On March 14, 2023, at approximately 18:00 UTC, all customers' pipelines began to experience delays in starting, ultimately resulting in jobs not running.",
+      "This incident lasted until approximately 01:27 UTC.",
+      "The remediation efforts for this incident also led to two incidents caused by errors in our queuing system using RabbitMQ queues and nodes, from 02:50 to 05:14 UTC, where all customer pipelines experienced delays, and from 09:50 to 13:15 UTC where GitHub checks were delayed by as much as 30 minutes.",
+      "We mitigated the issue by 11:08 UTC and after a long period of monitoring the situation, the incident was fully resolved at 13:15 UTC."
+    ],
+    "missingSafeguard": [
+      "Our infrastructure engineering team is enhancing our Kubernetes upgrade process in order to significantly limit this risk model for future upgrades."
+    ]
+  }
+}

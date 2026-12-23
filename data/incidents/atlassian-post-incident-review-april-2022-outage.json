@@ -1,0 +1,43 @@
+{
+  "id": "atlassian-post-incident-review-april-2022-outage",
+  "company": "Atlassian",
+  "url": "https://www.atlassian.com/engineering/post-incident-review-april-2022-outage",
+  "date": "2022-04-05",
+  "dateHint": "2022-04-30",
+  "trigger": "A deployment on April 5, 2022, that ran a script with incorrect site IDs, deleting entire sites instead of just applications.",
+  "rootCause": "A communication gap between teams led to incorrect site IDs being used in a script. The API accepted both site and app IDs without warning, causing site deletions when site IDs were used.",
+  "impact": "775 customers lost access to their Atlassian products, some for up to 14 days. The first were restored on April 8 and all by April 18. No customer lost more than five minutes of data.",
+  "missingSafeguard": "Soft deletes across all systems, with a staged rollout and a tested rollback plan.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On Tuesday, April 5th, 2022, starting at 7:38 UTC, 775 Atlassian customers lost access to their Atlassian products."
+    ],
+    "trigger": [
+      "On Tuesday, April 5th, 2022, starting at 7:38 UTC, 775 Atlassian customers lost access to their Atlassian products.",
+      "Instead of providing the IDs of the intended app being marked for deletion, the team provided the IDs of the entire cloud site where the apps were to be deleted.",
+      "The result was an immediate deletion of 883 sites (representing 775 customers) between 07:38 UTC and 08:01 UTC on Tuesday, April 5th, 2022."
+    ],
+    "rootCause": [
+      "There was a communication gap between the team that requested the deletion and the team that ran the deletion.",
+      "Instead of providing the IDs of the intended app being marked for deletion, the team provided the IDs of the entire cloud site where the apps were to be deleted.",
+      "The API used to perform the deletion accepted both site and app identifiers and assumed the input was correct – this meant that if a site ID is passed, a site would be deleted; if an app ID was passed, an app would be deleted.",
+      "It did not cross-check the provided cloud site IDs to validate whether they referred to the Insight App or to the entire site, and the problem was that the script contained the ID for a customer’s entire site.",
+      "The result was an immediate deletion of 883 sites (representing 775 customers) between 07:38 UTC and 08:01 UTC on Tuesday, April 5th, 2022."
+    ],
+    "impact": [
+      "On Tuesday, April 5th, 2022, starting at 7:38 UTC, 775 Atlassian customers lost access to their Atlassian products.",
+      "The outage spanned up to 14 days for a subset of these customers, with the first set of customers being restored on April 8th and all customer sites progressively restored by April 18th.",
+      "Although this was a major incident, no customer lost more than five minutes of data.",
+      "The outage spanned up to 14 days for a subset of these customers, with the first set of customers being restored on April 8th, and all customers restored as of April 18th.",
+      "The accelerated Restoration 2 approach took approximately 12 hours to restore a site and was used for the recovery of approximately 47% of impacted users across 771 sites between April 14th and 17th."
+    ],
+    "missingSafeguard": [
+      "Establish universal “soft deletes” across all systems.",
+      "Overall, a deletion of this type should be prohibited or have multiple layers of protections to avoid errors, including staged rollout and tested rollback plan for “soft deletes”.",
+      "Learning 1: “Soft deletes” should be universal across all systems",
+      "a) Data deletion should only happen as a soft-delete"
+    ]
+  }
+}

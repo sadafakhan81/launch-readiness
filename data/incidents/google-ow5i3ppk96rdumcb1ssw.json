@@ -1,0 +1,40 @@
+{
+  "id": "google-ow5i3ppk96rdumcb1ssw",
+  "company": "Google",
+  "url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+  "date": "2025-06-12",
+  "dateHint": null,
+  "trigger": "A policy change with unintended blank fields was inserted into the regional Spanner tables used by Service Control.",
+  "rootCause": "A new quota policy check added on May 29, 2025, lacked appropriate error handling and was not protected by a feature flag. The policy change with blank fields exercised this code path, causing a null pointer error that led the binaries to crash globally.",
+  "impact": "Google Cloud, Google Workspace and Google Security Operations products had more 503 errors on external API requests for about 3 hours, from 10:49 to 13:49 PDT. Recovery took much longer in us-central1.",
+  "missingSafeguard": "A feature flag on the new check. With one, the problem would have been caught in staging. The check also lacked proper error handling.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Incident began at 2025-06-12 10:51 and ended at 2025-06-12 18:18 (all times are US/Pacific).",
+      "On June 12, 2025 at ~10:45am PDT, a policy change was inserted into the regional Spanner tables that Service Control uses for policies."
+    ],
+    "trigger": [
+      "On June 12, 2025 at ~10:45am PDT, a policy change was inserted into the regional Spanner tables that Service Control uses for policies.",
+      "This policy data contained unintended blank fields."
+    ],
+    "rootCause": [
+      "On May 29, 2025, a new feature was added to Service Control for additional quota policy checks.",
+      "The issue with this change was that it did not have appropriate error handling nor was it feature flag protected.",
+      "Without the appropriate error handling, the null pointer caused the binary to crash.",
+      "This pulled in blank fields for this respective policy change and exercised the code path that hit the null pointer causing the binaries to go into a crash loop."
+    ],
+    "impact": [
+      "Google Cloud, Google Workspace and Google Security Operations products experienced increased 503 errors in external API requests, impacting customers.",
+      "Incident Start: 12 June, 2025 10:49",
+      "Incident End: 12 June, 2025 13:49",
+      "From our initial analysis, the issue occurred due to an invalid automated quota update to our API management system which was distributed globally, causing external API requests to be rejected.",
+      "However, the quota policy database in us-central1 became overloaded, resulting in much longer recovery in that region."
+    ],
+    "missingSafeguard": [
+      "The issue with this change was that it did not have appropriate error handling nor was it feature flag protected.",
+      "If this had been flag protected, the issue would have been caught in staging."
+    ]
+  }
+}

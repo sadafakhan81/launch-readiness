@@ -1,0 +1,44 @@
+{
+  "id": "cloudflare-cloudflare-incident-on-february-6-2025",
+  "company": "Cloudflare",
+  "url": "https://blog.cloudflare.com/cloudflare-incident-on-february-6-2025/",
+  "date": "2025-02-06",
+  "dateHint": "2025-02-07",
+  "trigger": "Human error during a routine abuse remediation for a phishing complaint led to a product disablement action.",
+  "rootCause": "Insufficient validation safeguards allowed the disablement of the R2 Gateway service rather than just the endpoint associated with the abuse report. The system did not properly prevent actions on internal accounts, leading to an unintended full service outage.",
+  "impact": "Cloudflare R2 operations were completely unavailable for 59 minutes from 08:14 UTC to 09:13 UTC, affecting services like Stream, Images, Cache Reserve, and Log Delivery. Significant errors and delays were experienced during this period.",
+  "missingSafeguard": "Stronger validation and system-level controls to prevent disablement actions on internal accounts, and deploying additional guardrails in the Admin API.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Multiple Cloudflare services, including our R2 object storage, were unavailable for 59 minutes on Thursday, February 6, 2025."
+    ],
+    "trigger": [
+      "The incident occurred due to human error and insufficient validation safeguards during a routine abuse remediation for a report about a phishing site hosted on R2.",
+      "The action taken on the complaint resulted in an advanced product disablement action on the site that led to disabling the production R2 Gateway service responsible for the R2 API.",
+      "The R2 Gateway service is inadvertently disabled while responding to an abuse report."
+    ],
+    "rootCause": [
+      "The incident occurred due to human error and insufficient validation safeguards during a routine abuse remediation for a report about a phishing site hosted on R2.",
+      "The action taken on the complaint resulted in an advanced product disablement action on the site that led to disabling the production R2 Gateway service responsible for the R2 API.",
+      "Due to human error and insufficient validation safeguards in our admin tooling, the R2 Gateway service was taken down as part of a routine remediation for a phishing URL.",
+      "During a routine abuse remediation, action was taken on a complaint that inadvertently disabled the R2 Gateway service instead of the specific endpoint/bucket associated with the report.",
+      "A key system-level control that led to this incident was in how we identify (or \"tag\") internal accounts used by our teams.",
+      "Teams typically have multiple accounts (dev, staging, prod) to reduce the blast radius of any configuration changes or deployments, but our abuse processing systems were not explicitly configured to identify these accounts and block disablement actions against them.",
+      "Instead of disabling the specific endpoint associated with the abuse report, the system allowed the operator to (incorrectly) disable the R2 Gateway service."
+    ],
+    "impact": [
+      "Multiple Cloudflare services, including our R2 object storage, were unavailable for 59 minutes on Thursday, February 6, 2025.",
+      "This caused all operations against R2 to fail for the duration of the incident, and caused a number of other Cloudflare services that depend on R2 — including Stream, Images, Cache Reserve, Vectorize and Log Delivery — to suffer significant failures.",
+      "The primary incident window occurred between 08:14 UTC to 09:13 UTC, when operations against R2 had a 100% error rate."
+    ],
+    "missingSafeguard": [
+      "We’re deeply sorry for this incident: this was a failure of a number of controls, and we are prioritizing work to implement additional system-level controls related not only to our abuse processing systems, but so that we continue to reduce the blast radius of any system- or human- action that could result in disabling any production service at Cloudflare.",
+      "Due to human error and insufficient validation safeguards in our admin tooling, the R2 Gateway service was taken down as part of a routine remediation for a phishing URL.",
+      "Teams typically have multiple accounts (dev, staging, prod) to reduce the blast radius of any configuration changes or deployments, but our abuse processing systems were not explicitly configured to identify these accounts and block disablement actions against them.",
+      "Actioned: deployed additional guardrails implemented in the Admin API to prevent product disablement of services running in internal accounts.",
+      "In-flight: Expand existing abuse checks that prevent accidental blocking of internal hostnames to also prevent any product disablement action of products associated with an internal Cloudflare account."
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "amazon-65648",
+  "company": "Amazon",
+  "url": "https://aws.amazon.com/message/65648/",
+  "date": "2011-04-21",
+  "dateHint": null,
+  "trigger": "A network change executed incorrectly during normal AWS scaling activities, routing traffic to a lower capacity network in the US East Region.",
+  "rootCause": "The mistake cut many EBS nodes off from both their primary and secondary networks at once. A large number of volumes then searched for space for new replicas at the same time, a \"re-mirroring storm\", and became stuck.",
+  "impact": "About 13% of EBS volumes in one Availability Zone became stuck. Customers launching new EBS-backed EC2 instances in the other zones had elevated error rates for about 11 hours, until noon PDT on April 21.",
+  "missingSafeguard": "Retry logic that prevents a re-mirroring storm, and enough spare capacity to absorb a large number of re-mirroring requests.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "At 12:47 AM PDT on April 21st, a network change was performed as part of our normal AWS scaling activities in a single Availability Zone in the US East Region."
+    ],
+    "trigger": [
+      "The configuration change was to upgrade the capacity of the primary network.",
+      "The traffic shift was executed incorrectly and rather than routing the traffic to the other router on the primary network, the traffic was routed onto the lower capacity redundant EBS network."
+    ],
+    "rootCause": [
+      "The traffic shift was executed incorrectly and rather than routing the traffic to the other router on the primary network, the traffic was routed onto the lower capacity redundant EBS network.",
+      "As a result, many EBS nodes in the affected Availability Zone were completely isolated from other EBS nodes in its cluster.",
+      "Unlike a normal network interruption, this change disconnected both the primary and secondary network simultaneously, leaving the affected nodes completely isolated from one another.",
+      "This quickly led to a “re-mirroring storm,” where a large number of volumes were effectively “stuck” while the nodes searched the cluster for the storage space it needed for its new replica."
+    ],
+    "impact": [
+      "At this point, about 13% of the volumes in the affected Availability Zone were in this “stuck” state.",
+      "Customers also experienced elevated error rates until Noon PDT on April 21st when attempting to launch new EBS-backed EC2 instances in Availability Zones other than the affected zone.",
+      "This occurred for approximately 11 hours, from the onset of the outage until Noon PM PDT on April 21st."
+    ],
+    "missingSafeguard": [
+      "With additional excess capacity, the degraded EBS cluster would have more quickly absorbed the large number of re-mirroring requests and avoided the re-mirroring storm.",
+      "We will also modify our retry logic in the EBS server nodes to prevent a cluster from getting into a re-mirroring storm."
+    ]
+  }
+}

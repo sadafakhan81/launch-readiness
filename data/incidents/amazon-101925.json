@@ -6,7 +6,7 @@
   "dateHint": null,
   "trigger": "One of the automated workers that update DynamoDB's DNS entries became unusually slow.",
   "rootCause": "A hidden timing flaw let a slow worker overwrite a newer DNS plan with an outdated one. A cleanup job then deleted the outdated plan, which left DynamoDB's address blank, and the automation could not repair it.",
-    "impact": "DynamoDB customers in the Northern Virginia region had errors for about 3 hours. Other services, including EC2 and Network Load Balancer, had problems too, and the whole event lasted about 14.5 hours.",
+  "impact": "DynamoDB customers in the Northern Virginia region had errors for about 3 hours. Other services, including EC2 and Network Load Balancer, had problems too, and the whole event lasted about 14.5 hours.",
   "missingSafeguard": "An up-to-date check that a DNS plan is newer than the current one. The existing check ran at the start and was out of date by the time the plan was applied.",
   "reviewed": true
 }

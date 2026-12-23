@@ -1,0 +1,36 @@
+{
+  "id": "cloudflare-cloudflare-service-outage-june-12-2025",
+  "company": "Cloudflare",
+  "url": "https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/",
+  "date": "2025-06-12",
+  "dateHint": "2025-06-12",
+  "trigger": "Third-party cloud provider outage",
+  "rootCause": "Workers KV relies on one central data store, and part of that storage depended on a single third-party cloud provider. When the provider failed, requests that needed the central store failed too, and so did the Cloudflare products that depend on Workers KV.",
+  "impact": "The outage lasted 2 hours and 28 minutes, globally impacting all Cloudflare customers using affected services. Workers KV experienced 90.22% of requests failing, and Access had 100% failure in identity-based logins.",
+  "missingSafeguard": "Implementing redundancy within Workers KV’s storage infrastructure to remove the dependency on a single provider, potentially avoiding impacts from third-party outages.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On June 12, 2025, Cloudflare suffered a significant service outage that affected a large set of our critical services, including Workers KV, WARP, Access, Gateway, Images, Stream, Workers AI, Turnstile and Challenges, AutoRAG, Zaraz, and parts of the Cloudflare Dashboard."
+    ],
+    "trigger": [
+      "Part of this infrastructure is backed by a third-party cloud provider, which experienced an outage today and directly impacted availability of our KV service."
+    ],
+    "rootCause": [
+      "The cause of this outage was due to a failure in the underlying storage infrastructure used by our Workers KV service, which is a critical dependency for many Cloudflare products and relied upon for configuration, authentication and asset delivery across the affected services.",
+      "Part of this infrastructure is backed by a third-party cloud provider, which experienced an outage today and directly impacted availability of our KV service.",
+      "However, Workers KV today relies on a central data store to provide a source of truth for data.",
+      "A failure of that store caused a complete outage for cold reads and writes to the KV namespaces used by services across Cloudflare."
+    ],
+    "missingSafeguard": [
+      "(Actively in-flight): Bringing forward our work to improve the redundancy within Workers KV’s storage infrastructure, removing the dependency on any single provider."
+    ],
+    "impact": [
+      "This outage lasted 2 hours and 28 minutes, and globally impacted all Cloudflare customers using the affected services.",
+      "Workers KV",
+      "Workers KV saw 90.22% of requests failing: any key-value pair not cached and that required to retrieve the value from Workers KV's origin storage backends resulted in failed requests with response code 503 or 500.",
+      "Access uses Workers KV to store application and policy configuration along with user identity information.During the incident Access failed 100% of identity based logins for all application types including Self-Hosted, SaaS and Infrastructure."
+    ]
+  }
+}

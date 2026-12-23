@@ -1,0 +1,46 @@
+{
+  "id": "gitlab-postmortem-of-database-outage-of-january-31",
+  "company": "Gitlab",
+  "url": "https://about.gitlab.com/2017/02/10/postmortem-of-database-outage-of-january-31/",
+  "date": "2017-01-31",
+  "dateHint": "2017-02-10",
+  "trigger": "An increase in database load suspected to be caused by spam and a background job trying to remove a GitLab employee's data.",
+  "rootCause": "The primary database removed WAL segments before the secondary could replicate them, which caused the replication to fail. This led to manual resynchronization efforts during which an engineer mistakenly wiped the primary database.",
+  "impact": "GitLab.com was unavailable for many hours, and the restore finished around 18:00 UTC on February 1. Database changes made between 17:20 and 00:00 UTC on January 31 were lost, including at least 5,000 projects, 5,000 comments and roughly 700 users.",
+  "missingSafeguard": "Backup failure alerts that reach someone. Backups had been failing silently because they used PostgreSQL 9.2, and the failure emails were rejected.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "On January 31st 2017, we experienced a major service outage for one of our products, the online service GitLab.com."
+    ],
+    "trigger": [
+      "± 19:00 UTC: GitLab.com starts experiencing an increase in database load due",
+      "to what we suspect was spam.",
+      "We would later find out that part of the load was caused by a background job",
+      "trying to remove a GitLab employee and their associated data."
+    ],
+    "rootCause": [
+      "The replication failed as WAL",
+      "segments needed by the secondary were already removed from the primary.",
+      "Trying to restore the replication process, an engineer proceeds to wipe the",
+      "Unfortunately this process was executed on the primary instead.",
+      "but at this point around 300 GB of data had already been removed."
+    ],
+    "impact": [
+      "This incident caused the GitLab.com service to be unavailable for many hours.",
+      "Specifically, we lost modifications to database data such as projects, comments, user accounts, issues and snippets, that took place between 17:20 and 00:00 UTC on January 31.",
+      "Around 18:00 UTC we finished the final restoration procedures such as restoring",
+      "Copying the data from the staging to the production host took around 18 hours.",
+      "It's hard to estimate how much data has been lost exactly, but we estimate we",
+      "have lost at least 5000 projects, 5000 comments, and roughly 700 users."
+    ],
+    "missingSafeguard": [
+      "While notifications are enabled for any cronjobs that error, these notifications",
+      "Unfortunately DMARC was not enabled for the cronjob emails, resulting in them",
+      "This means we were never aware of the backups",
+      "procedure failed silently because it was using PostgreSQL 9.2, while",
+      "sent upon failure, but because of the Emails being rejected there was no"
+    ]
+  }
+}

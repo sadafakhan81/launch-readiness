@@ -1,0 +1,36 @@
+{
+  "id": "google-1xkab1kmlrh5g3v9zez7",
+  "company": "Google",
+  "url": "https://status.cloud.google.com/incidents/1xkAB1KmLrh5g3v9ZEZ7",
+  "date": "2021-11-12",
+  "dateHint": null,
+  "trigger": "Failures in Google's front end load balancing service",
+  "rootCause": "A new infrastructure feature triggered a latent issue within the internal network load balancer code, affecting Google Cloud services.",
+  "impact": "Affected customers in Europe experienced major disruptions across several services including Google Cloud Console, Cloud Bigtable, and Cloud Spanner for 1 hour and 44 minutes.",
+  "missingSafeguard": "Automated safety systems detected the issue within 4 minutes, which initially slowed the spread but did not prevent the impact before full mitigation was completed 1 hour and 44 minutes later.",
+  "reviewed": false,
+  "aiChecked": 0,
+  "evidence": {
+    "date": [
+      "Incident began at 2021-11-12 00:30 and ended at 2021-11-12 02:14 (all times are US/Pacific).",
+      "Incident Start: 12 November 2021 00:30"
+    ],
+    "trigger": [
+      "Google’s Front End load balancing service experienced failures resulting in impact to several downstream Google Cloud services in Europe."
+    ],
+    "rootCause": [
+      "From preliminary analysis, the root cause of the issue was caused by a new infrastructure feature triggering a latent issue within internal network load balancer code."
+    ],
+    "impact": [
+      "Duration: 1 hour 44 minutes",
+      "Regions/Zones: Europe",
+      "Google Cloud Console - Affected customers in Europe were unable to load the console, or experienced timeouts.",
+      "Cloud Bigtable - Affected customers in Europe experienced unavailable errors and latency for both data and admin operations.",
+      "Cloud Spanner - Affected customers in Europe experienced unavailable errors and latency for both data and admin operations."
+    ],
+    "missingSafeguard": [
+      "The error was caught within 4 minutes by automated safety systems, and further spread was slowed at this point.",
+      "The issue was fully mitigated approximately 1hr 44m later, when our engineering team completed a rollout to disable the vulnerable code path."
+    ]
+  }
+}

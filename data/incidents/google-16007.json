@@ -1,0 +1,42 @@
+{
+  "id": "google-16007",
+  "company": "Google",
+  "url": "https://status.cloud.google.com/incident/compute/16007",
+  "date": "2016-04-11",
+  "dateHint": null,
+  "trigger": "Removal of an unused GCE IP block from the network configuration at 14:50 US/Pacific.",
+  "rootCause": "A timing quirk caused a configuration inconsistency: the IP block was removed from one configuration file but not yet propagated to another, triggering a bug that removed all GCE IP blocks instead of retaining the previous state.",
+  "impact": "Google Compute Engine instances in all regions lost external connectivity, causing a >95% loss of inbound traffic for 18 minutes, from 19:09 to 19:27 US/Pacific, affecting services like VPNs and L3 network load balancers but not impacting Google App Engine or Google Cloud Storage.",
+  "missingSafeguard": "A second software bug prevented the canary step’s unsafe configuration detection from stopping the rollout. The safeguard of a progressive rollout was ineffective due to the bug, implying a need for direct monitoring of capacity or redundancy even under normal operation.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Incident began at 2016-04-11 18:25",
+      "and ended at 2016-04-11 19:27",
+      "SUMMARY:",
+      "On Monday, 11 April, 2016, Google Compute Engine instances in all regions lost external connectivity for a total of 18 minutes, from 19:09 to 19:27 Pacific Time.",
+      "On Monday, 11 April, 2016 from 19:09 to 19:27 Pacific Time, inbound internet traffic to Compute Engine instances was not routed correctly, resulting in dropped connections and an inability to reconnect."
+    ],
+    "trigger": [
+      "At 14:50 Pacific Time on April 11th, our engineers removed an unused GCE IP block from our network configuration, and instructed Google’s automated systems to propagate the new configuration across our network."
+    ],
+    "rootCause": [
+      "However, on this occasion our network configuration management software detected an inconsistency in the newly supplied configuration.",
+      "The inconsistency was triggered by a timing quirk in the IP block removal - the IP block had been removed from one configuration file, but this change had not yet propagated to a second configuration file also used in network configuration management.",
+      "However, in this instance a previously-unseen software bug was triggered, and instead of retaining the previous known good configuration, the management software instead removed all GCE IP blocks from the new configuration and began to push this new, incomplete configuration to the network."
+    ],
+    "impact": [
+      "On Monday, 11 April, 2016, Google Compute Engine instances in all regions lost external connectivity for a total of 18 minutes, from 19:09 to 19:27 Pacific Time.",
+      "DETAILED DESCRIPTION OF IMPACT:",
+      "On Monday, 11 April, 2016 from 19:09 to 19:27 Pacific Time, inbound internet traffic to Compute Engine instances was not routed correctly, resulting in dropped connections and an inability to reconnect.",
+      "The loss of inbound traffic caused services depending on this network path to fail as well, including VPNs and L3 network load balancers.",
+      "This event did not affect Google App Engine, Google Cloud Storage, and other Google Cloud Platform products; it also did not affect internal connectivity between GCE services including VMs, HTTP and HTTPS (L7) load balancers, and outbound internet traffic.",
+      "With no sites left announcing GCE IP blocks, inbound traffic from the internet to GCE dropped quickly, reaching >95% loss by 19:09."
+    ],
+    "missingSafeguard": [
+      "Crucially however, a second software bug in the management software did not propagate the canary step’s conclusion back to the push process, and thus the push system concluded that the new configuration was valid and began its progressive rollout.",
+      "There are a number of lessons to be learned from this event -- for example, that the safeguard of a progressive rollout can be undone by a system designed to mask partial failures -- which yield similarly-clear actions which we will take, such as monitoring directly for a decrease in capacity or redundancy even when the system is still functioning properly."
+    ]
+  }
+}

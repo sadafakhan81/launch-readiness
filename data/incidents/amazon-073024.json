@@ -5,7 +5,7 @@
   "date": "2024-07-30",
   "dateHint": null,
   "trigger": "A routine deployment began in a single availability zone of the Kinesis cell with a novel workload profile.",
-   "rootCause": "The cell management system treated late status reports as dead servers. A few servers had so many shards that their reports arrived late, so it moved work away from healthy servers and overloaded the system that sets up secure connections.",
+  "rootCause": "The cell management system treated late status reports as dead servers. A few servers had so many shards that their reports arrived late, so it moved work away from healthy servers and overloaded the system that sets up secure connections.",
   "impact": "Several AWS services in the Northern Virginia region, including CloudWatch Logs, Data Firehose, ECS and Lambda, had delays and errors. It lasted about 6 hours 52 minutes.",
   "missingSafeguard": "Tools to shed load when the system is overloaded, along with suitable connection limits and more capacity for setting up connections.",
   "reviewed": true

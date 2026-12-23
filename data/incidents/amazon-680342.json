@@ -1,0 +1,40 @@
+{
+  "id": "amazon-680342",
+  "company": "Amazon",
+  "url": "https://aws.amazon.com/message/680342/",
+  "date": "2012-10-22",
+  "dateHint": null,
+  "trigger": "A DNS update did not reach all internal DNS servers after a failed data collection server was replaced.",
+  "rootCause": "A latent memory leak bug in the reporting agent on EBS storage servers was triggered. The agent continued attempting to contact an unreachable server, consuming system memory and degrading performance.",
+  "impact": "A small number of EBS volumes in one Availability Zone got stuck at 10:00 AM PDT, rising to a large number by about 11:00 AM. Nearly all were restored by 4:15 PM, about 6 hours 15 minutes after it began.",
+  "missingSafeguard": "Alarms on each process's memory use, and limits that stop low-priority processes from using too much. The existing monitoring watched total memory and did not alarm on this leak.",
+  "reviewed": false,
+  "aiChecked": 2,
+  "evidence": {
+    "date": [
+      "Summary of the October 22, 2012 AWS Service Event in the US-East Region",
+      "We’d like to share more about the service event that occurred on Monday, October 22nd in the US- East Region."
+    ],
+    "trigger": [
+      "Last week, one of the data collection servers in the affected Availability Zone had a hardware failure and was replaced.",
+      "As part of replacing that server, a DNS record was updated to remove the failed server and add the replacement server.",
+      "While not noticed at the time, the DNS update did not successfully propagate to all of the internal DNS servers, and as a result, a fraction of the storage servers did not get the updated server address and continued to attempt to contact the failed data collection server."
+    ],
+    "rootCause": [
+      "The root cause of the problem was a latent bug in an operational data collection agent that runs on the EBS storage servers.",
+      "However, this inability to contact a data collection server triggered a latent memory leak bug in the reporting agent on the storage servers.",
+      "Rather than gracefully deal with the failed connection, the reporting agent continued trying to contact the collection server in a way that slowly consumed system memory."
+    ],
+    "impact": [
+      "At 10:00AM PDT Monday, a small number of Amazon Elastic Block Store (EBS) volumes in one of our five Availability Zones in the US-East Region began seeing degraded performance, and in some cases, became “stuck” (i.e. unable to process further I/O requests).",
+      "The memory pressure on many of the EBS servers had reached a point where EBS servers began losing the ability to process customer requests and the number of stuck volumes increased quickly.",
+      "By approximately 11:00AM PDT, a large number of volumes in this Availability Zone were stuck.",
+      "At this point, the system was able to recover most of the remaining stuck volumes; and by 4:15PM PDT, nearly all affected volumes were restored and performing normally."
+    ],
+    "missingSafeguard": [
+      "While we monitor aggregate memory consumption on each EBS Server, our monitoring failed to alarm on this memory leak.",
+      "EBS Servers generally make very dynamic use of all of their available memory for managing customer data, making it difficult to set accurate alarms on memory usage and free memory.",
+      "We are also modifying our system memory monitoring on the EBS storage servers to monitor and alarm on each process’s memory consumption, and we will be deploying resource limits to prevent low priority processes from consuming excess resources on these hosts."
+    ]
+  }
+}

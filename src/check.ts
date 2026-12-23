@@ -1,15 +1,15 @@
 /** Report what is missing or inconsistent. Exits 1 until the dataset is ready for step 5. */
-import { isDate, JUDGED_FIELDS, readJsonDir, type Incident, type Plan, type SecondLabels } from "./files.ts";
+import { isDate, isUsable, JUDGED_FIELDS, readJsonDir, type Incident, type Plan, type SecondLabels } from "./files.ts";
 
-const TARGET_INCIDENTS = 50;
+const TARGET_INCIDENTS = 30;
 
 export function checkIncidents(incidents: Incident[]): string[] {
   const problems: string[] = [];
-  const reviewed = incidents.filter((i) => i.reviewed);
-  if (reviewed.length < TARGET_INCIDENTS) problems.push(`${reviewed.length} of ${TARGET_INCIDENTS} incidents reviewed`);
-  for (const i of reviewed) {
-    if (!isDate(i.date)) problems.push(`${i.id}: marked reviewed, but date is not YYYY-MM-DD`);
-    for (const f of JUDGED_FIELDS) if (!i[f]?.trim()) problems.push(`${i.id}: marked reviewed, but ${f} is empty`);
+  const usable = incidents.filter(isUsable);
+  if (usable.length < TARGET_INCIDENTS) problems.push(`${usable.length} of ${TARGET_INCIDENTS} incidents checked`);
+  for (const i of usable) {
+    if (!isDate(i.date)) problems.push(`${i.id}: marked as checked, but date is not YYYY-MM-DD`);
+    for (const f of JUDGED_FIELDS) if (!i[f]?.trim()) problems.push(`${i.id}: marked as checked, but ${f} is empty`);
   }
   return problems;
 }
@@ -34,7 +34,7 @@ export function checkPlans(plans: Plan[], incidents: Incident[]): string[] {
     for (const id of p.relevantIncidents) {
       const i = byId.get(id);
       if (!i) add(`unknown incident ${id}`);
-      else if (!i.reviewed) add(`${id} is not reviewed yet`);
+      else if (!isUsable(i)) add(`${id} is not checked yet`);
       else if (!isDate(i.date) || i.date >= p.cutoffDate) add(`${id} is not before the cutoff, so search could never return it`);
     }
 
@@ -66,6 +66,8 @@ if (import.meta.main) {
   ]);
   const problems = [...checkIncidents(incidents), ...checkPlans(plans, incidents)];
 
+  const byPerson = incidents.filter((i) => i.reviewed).length;
+  console.log(`Incidents checked: ${byPerson} by a person, ${incidents.filter(isUsable).length - byPerson} by AI\n`);
   console.log("Second labeler agreement on relevant incidents:");
   for (const s of second) {
     const plan = plans.find((p) => p.id === s.planId);

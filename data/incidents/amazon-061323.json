@@ -5,7 +5,7 @@
   "date": "2023-06-13",
   "dateHint": null,
   "trigger": "Lambda Frontend fleet scaling due to increased service traffic",
-   "rootCause": "A hidden bug that only appeared when a single cell grew past a capacity level it had never reached before. Lambda then set aside capacity that was never fully used.",
+  "rootCause": "A hidden bug that only appeared when a single cell grew past a capacity level it had never reached before. Lambda then set aside capacity that was never fully used.",
   "impact": "AWS Lambda customers in the Northern Virginia region had errors and delays. Other Amazon services were affected too, including the AWS Console, STS, EKS, Connect and EventBridge. It lasted about 3 hours 48 minutes.",
   "missingSafeguard": "A limit that keeps every cell within a size that has been well tested. Amazon also fixed the bug in all regions.",
   "reviewed": true
