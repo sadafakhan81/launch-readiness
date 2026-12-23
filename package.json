@@ -6,6 +6,7 @@
     "import": "bun src/import.ts",
     "draft": "bun src/draft.ts",
     "verify": "bun src/verify.ts",
+    "search": "bun src/search.ts",
     "templates": "bun src/templates.ts",
     "check": "bun src/check.ts",
     "db": "bun src/db.ts",

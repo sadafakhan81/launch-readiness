@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { agreement, checkIncidents, checkPlans } from "../src/check.ts";
 import { CHECK_VERSION, isDate, isUsable, writeJson, type Incident, type Plan } from "../src/files.ts";
 import { extract } from "../src/import.ts";
+import { keywords, search } from "../src/search.ts";
 import { sentences } from "../src/verify.ts";
 
 const incident = (id: string, date: string, company = "Acme"): Incident => ({
@@ -37,6 +38,19 @@ test("records from an older checker must be checked again", () => {
   const old = { ...incidents[0]!, reviewed: false, aiChecked: true as unknown as number };
   expect(isUsable(old)).toBe(false);
   expect(isUsable({ ...old, aiChecked: CHECK_VERSION })).toBe(true);
+});
+test("search ranks by shared words, stems them and respects the cutoff", () => {
+  const all = [
+    { ...incident("keys", "2025-03-21"), trigger: "Credentials were rotated", rootCause: "Old credentials deleted" },
+    { ...incident("dns", "2021-10-04"), trigger: "A deployment", rootCause: "DNS servers unreachable" },
+    { ...incident("draft", "2020-01-01"), trigger: "Credentials rotated", reviewed: false },
+  ];
+  const ids = (plan: string, before?: string) => search(all, plan, { before }).map((h) => h.incident.id);
+  expect(keywords("We are rotating the \"API\" keys OR keys")).toEqual(["rotating", "api", "keys"]);
+  expect(ids("We are rotating credentials and deploying")).toEqual(["keys", "dns"]);
+  expect(search(all, "rotating credentials")[0]!.matched).toEqual(["rotating", "credentials"]);
+  expect(ids("rotating credentials", "2025-03-21")).toEqual([]);
+  expect(ids("the and of")).toEqual([]);
 });
 test("agreement", () => {
   expect(agreement(["a", "b"], ["b", "c"])).toBeCloseTo(1 / 3);

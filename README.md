@@ -2,7 +2,7 @@
 
 Given a launch or change plan, find similar past incidents and produce a cited readiness brief: the risks the plan repeats, the checks to run, and "no relevant precedent found" when that is the truth. A person makes the go/no-go call.
 
-**Status: records done, search next.** 33 past incidents are checked. Search and briefs are not built yet, and there are no results to report.
+**Status: records done, search being tested.** 33 past incidents are checked and keyword search works. Briefs are not built yet, and there are no results to report.
 
 ## Plan
 
@@ -32,6 +32,7 @@ bun install
 | Check them | `bun run verify` | Nothing, or read the article yourself, correct `data/incidents/<id>.json` and set `"reviewed": true` |
 | Create label files | `bun run templates` | Fill in `data/plans/` and give `data/second-labels/` to a second person |
 | Find gaps and leaks | `bun run check` | Fix what it lists until it says "Ready for step 5" |
+| Search | `bun run search "We are rotating the storage credentials"` | Add `--before 2025-01-01` to see only incidents before a date |
 | Build the database | `bun run db` | |
 
 `verify` numbers every sentence in the article, asks a model to correct each field and name the sentences that prove it, then has a second call split each claim into facts and rule on every one, using only those sentences. Failed fields get up to two more tries with the judge's reason. Records that still fail stay out of the database. Passing sets `aiChecked`, never `reviewed`, which means a person checked it against the article. This lowers the chance of an error but does not rule it out.
