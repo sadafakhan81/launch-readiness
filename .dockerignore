@@ -10,3 +10,5 @@ data/rulings.json
 data/embeddings.json
 data/second-labels
 data/metrics.db*
+data/approvals.db*
+data/bench/
