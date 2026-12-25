@@ -8,3 +8,4 @@ data/model/
 __pycache__/
 data/rulings.json
 deploy/state.json
+data/metrics.db*
