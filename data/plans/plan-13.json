@@ -3,9 +3,10 @@
   "split": "dev",
   "hasPrecedent": false,
   "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
+  "cutoffDate": "2025-12-24",
+  "title": "Try a new checkout button",
+  "plan": "We're changing the color and wording of the checkout button for 5% of visitors to see whether more of them finish their purchase.",
   "relevantIncidents": [],
-  "expectedRisks": []
+  "expectedRisks": [],
+  "labeledBy": "ai"
 }

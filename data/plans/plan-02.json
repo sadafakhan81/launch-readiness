@@ -2,10 +2,17 @@
   "id": "plan-02",
   "split": "dev",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "google-ow5i3ppk96rdumcb1ssw",
+  "cutoffDate": "2025-05-29",
+  "title": "Add a new quota check",
+  "plan": "We're adding a new quota check to the service that approves every API request. The code goes out region by region. The policies it reads are copied to every region within seconds.",
+  "relevantIncidents": [
+    "datadog-2023-03-08-multiregion-infrastructure-connectivity-i",
+    "google-16007"
+  ],
+  "expectedRisks": [
+    "Policy changes reach every region at once and bypass the gradual rollout",
+    "A bad configuration spreads because the safety test does not stop it"
+  ],
+  "labeledBy": "person"
 }

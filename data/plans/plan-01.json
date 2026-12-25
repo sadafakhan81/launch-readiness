@@ -2,10 +2,20 @@
   "id": "plan-01",
   "split": "dev",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "atlassian-post-incident-review-april-2022-outage",
+  "cutoffDate": "2022-04-05",
+  "title": "Remove a retired add-on app",
+  "plan": "We've replaced an old add-on app and want to remove it from customer accounts. One team will send a list of IDs to another team, which will run our existing deletion script on all of them in production.",
+  "relevantIncidents": [
+    "amazon-41926",
+    "gitlab-postmortem-of-database-outage-of-january-31",
+    "facebook-outage-details"
+  ],
+  "expectedRisks": [
+    "A wrong ID or input deletes far more than intended",
+    "The script runs against the wrong target",
+    "The safety check meant to stop a bad command does not work",
+    "Deleted data cannot be restored quickly because backups were not tested"
+  ],
+  "labeledBy": "person"
 }

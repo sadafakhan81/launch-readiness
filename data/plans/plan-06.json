@@ -2,10 +2,19 @@
   "id": "plan-06",
   "split": "locked",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "circleci-53113",
+  "cutoffDate": "2025-04-03",
+  "title": "Upgrade the workflow database",
+  "plan": "We're upgrading the database that runs customer workflows by two major versions. We'll run the old and new versions side by side, then switch traffic to the new one.",
+  "relevantIncidents": [
+    "github-2018-10-30-oct21-post-incident-analysis",
+    "circleci-40274",
+    "gitlab-postmortem-of-database-outage-of-january-31"
+  ],
+  "expectedRisks": [
+    "The two copies hold different data, so switching back is unsafe",
+    "A default behavior changes between versions",
+    "Backups do not work with the new version"
+  ],
+  "labeledBy": "ai"
 }

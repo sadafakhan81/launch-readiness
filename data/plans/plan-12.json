@@ -2,10 +2,18 @@
   "id": "plan-12",
   "split": "locked",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "cloudflare-5-december-2025-outage",
+  "cutoffDate": "2025-12-05",
+  "title": "Turn off the firewall rule testing tool",
+  "plan": "We're turning off an internal tool that tests firewall rules, because it can't handle a new setting. We'll use the global configuration system, which reaches every server within seconds.",
+  "relevantIncidents": [
+    "google-ow5i3ppk96rdumcb1ssw",
+    "datadog-2023-03-08-multiregion-infrastructure-connectivity-i",
+    "google-16007"
+  ],
+  "expectedRisks": [
+    "The change reaches everything at once, with no gradual rollout",
+    "A code path that was never exercised fails"
+  ],
+  "labeledBy": "ai"
 }

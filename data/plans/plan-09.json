@@ -2,10 +2,18 @@
   "id": "plan-09",
   "split": "locked",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "cloudflare-post-mortem-on-cloudflare-control-plane-and-analy",
+  "cutoffDate": "2023-11-02",
+  "title": "Launch analytics on the high-availability cluster",
+  "plan": "We're launching a new analytics product. It runs on our high-availability cluster across three data centers. Its log processing runs in one of them for now.",
+  "relevantIncidents": [
+    "github-2018-10-30-oct21-post-incident-analysis",
+    "datadog-2020-09-25-infrastructure-connectivity-issue",
+    "cloudflare-cloudflare-incident-on-october-30-2023"
+  ],
+  "expectedRisks": [
+    "Losing one data center stops the product despite the cluster",
+    "A shared dependency fails and everything above it fails too"
+  ],
+  "labeledBy": "ai"
 }

@@ -2,7 +2,7 @@
 
 Given a launch or change plan, find similar past incidents and produce a cited readiness brief: the risks the plan repeats, the checks to run, and "no relevant precedent found" when that is the truth. A person makes the go/no-go call.
 
-**Status: records done, search being tested.** 33 past incidents are checked and keyword search works. Briefs are not built yet, and there are no results to report.
+**Status: records, search, risk brief and final test done. Deployment next.** 33 past incidents are checked and keyword search works. See [an example brief](examples/plan-01.md). Scores are below.
 
 ## Plan
 
@@ -32,7 +32,10 @@ bun install
 | Check them | `bun run verify` | Nothing, or read the article yourself, correct `data/incidents/<id>.json` and set `"reviewed": true` |
 | Create label files | `bun run templates` | Fill in `data/plans/` and give `data/second-labels/` to a second person |
 | Find gaps and leaks | `bun run check` | Fix what it lists until it says "Ready for step 5" |
-| Search | `bun run search "We are rotating the storage credentials"` | Add `--before 2025-01-01` to see only incidents before a date |
+| Search | `bun run search "We are rotating the storage credentials"` | Add `--before 2025-01-01` to see only incidents before a date, or `--by meaning` or `--by both` to use embeddings |
+| Review a plan | `bun run review "We are rotating the storage credentials"` | Read the risks it raises, or "No relevant precedent found". Do not type in confidential plans: they are sent to the model provider |
+| Write a risk brief | `bun run brief plan-01`, or describe a launch in quotes | Read it, check the sources, and make the go or no-go call. Add `--out brief.md` to save it |
+| Score the search | `bun run eval` | Compare the kinds of search on the practice plans. Keep `--locked` for the one final test |
 | Build the database | `bun run db` | |
 
 `verify` numbers every sentence in the article, asks a model to correct each field and name the sentences that prove it, then has a second call split each claim into facts and rule on every one, using only those sentences. Failed fields get up to two more tries with the judge's reason. Records that still fail stay out of the database. Passing sets `aiChecked`, never `reviewed`, which means a person checked it against the article. This lowers the chance of an error but does not rule it out.
@@ -42,9 +45,61 @@ How the current 33 were checked:
 - 7 by a person against the article (`reviewed`).
 - 26 by `verify`, then again by a second AI review of each claim against its quoted sentences. `verify` had passed 28. The review corrected 15 (7 had a wrong or conflicting number, time or date) and dropped 2, which have `"aiChecked": 0`. The review did not reread the full articles.
 
-`draft` and `verify` need an OpenAI key and a model name: copy `.env.example` to `.env`. You can skip it and fill in the records by hand.
+`review`, `brief`, `draft` and `verify` need a Gemini key (free tier) or an OpenAI key and model name: copy `.env.example` to `.env`. You can skip it and fill in the records by hand.
 
 Add incidents by adding `id`, `company` and `url` to `data/sources.json`.
+
+## Search scores so far
+
+Correct incidents in the top 5, on the 10 practice plans (8 with relevant incidents, 21 in total). `bun run eval` reproduces this for free.
+
+| Search | Found | Quiet when nothing is relevant |
+| --- | --- | --- |
+| Guessing | about 30% | |
+| By words (BM25) | 6 of 21 (29%) | 0 of 2 |
+| By meaning (all-MiniLM-L6-v2) | 9 of 21 (43%) | 0 of 2 |
+| Both (reciprocal rank fusion) | 8 of 21 (38%) | 0 of 2 |
+
+Then a model reads the 10 closest incidents and rules on each (`bun run eval --review`). It keeps as many as it judges relevant, so the last column matters:
+
+| Review model | Found | Quiet when nothing is relevant | Kept incidents that were correct |
+| --- | --- | --- | --- |
+| gemini-3.5-flash-lite | 5 of 21 (24%) | 2 of 2 | 5 of 7 |
+| gemini-3-flash-preview (default) | 14 of 21 (67%) | 1 of 2 | 14 of 36 |
+
+Only 15 of the 21 are among the 10 closest, so 15 is the most a review could find.
+
+The brief then cuts the review down to at most 3 risks (`bun run eval --brief`). A smaller, stricter model does the cutting:
+
+| Step | Found | Quiet when nothing is relevant | Kept incidents that were correct |
+| --- | --- | --- | --- |
+| Review | 14 of 21 (67%) | 1 of 2 | 14 of 36 (39%) |
+| Brief | 8 of 21 (38%) | 2 of 2 | 8 of 18 (44%) |
+
+In a brief, the model writes the risk and the question to ask. The company, date, cause, missing safeguard and link are copied from the records.
+
+The prompt was revised once and the models chosen using these same plans.
+
+These are rough: the set is small, a gap of 2 or 3 incidents could be chance, and AI chose the relevant incidents for 12 of the 15 plans.
+
+Search by meaning uses a free model. For new text it needs Python with `python -m pip install onnxruntime tokenizers numpy`, and downloads the model once. Set `OPENAI_EMBEDDING_MODEL` and `OPENAI_API_KEY` to use OpenAI instead.
+
+## Final test
+
+Run once on December 24, 2026, on the 5 locked plans, with the code frozen at the commit before this one. Four plans have relevant incidents (12 in total) and one has none.
+
+| Step | Found | Quiet when nothing is relevant | Shown incidents that were correct |
+| --- | --- | --- | --- |
+| Guessing, top 5 | about 2.3 of 12 (19%) | | about 2.3 of 20 |
+| By words, top 5 | 4 of 12 (33%) | 0 of 1 | 4 of 20 |
+| By meaning, top 5 | 5 of 12 (42%) | 0 of 1 | 5 of 20 |
+| Both, top 5 | 5 of 12 (42%) | 0 of 1 | 5 of 20 |
+| Review | 6 of 12 (50%) | 1 of 1 | 6 of 14 |
+| **Brief** | **3 of 12 (25%)** | **1 of 1** | **3 of 7** |
+
+The brief named at least one correct incident for 3 of the 4 risky plans. For the fourth, "Upgrade the workflow database", it showed one incident and it was not on the answer list.
+
+The brief finds a minority of the relevant incidents, so it can support a review but not replace one. Five plans are too few for a precise score, and AI wrote these plans' answers. These plans have now been used: testing a changed version needs new ones.
 
 ## Writing a launch plan
 

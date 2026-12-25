@@ -2,10 +2,17 @@
   "id": "plan-08",
   "split": "dev",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "datadog-2020-09-25-infrastructure-connectivity-issue",
+  "cutoffDate": "2020-09-24",
+  "title": "Move the intake system to the central directory",
+  "plan": "Our large data intake system finds other services using a local file of addresses. We're switching it to the central directory that all our other services already use, so address changes arrive faster.",
+  "relevantIncidents": [
+    "amazon-74876-2",
+    "amazon-680342"
+  ],
+  "expectedRisks": [
+    "Name lookups fail and take down everything that depends on them",
+    "A service cannot cope when an address is missing or out of date"
+  ],
+  "labeledBy": "ai"
 }

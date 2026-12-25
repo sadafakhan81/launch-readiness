@@ -2,10 +2,18 @@
   "id": "plan-03",
   "split": "locked",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "cloudflare-cloudflare-incident-march-21-2025",
+  "cutoffDate": "2025-03-21",
+  "title": "Rotate storage credentials",
+  "plan": "We're replacing the credentials our storage gateway uses. An engineer will create new ones, deploy them to the gateway from the command line, then delete the old ones.",
+  "relevantIncidents": [
+    "cloudflare-cloudflare-incident-on-october-30-2023",
+    "gitlab-postmortem-of-database-outage-of-january-31",
+    "github-february-service-disruptions-post-incident-analysis"
+  ],
+  "expectedRisks": [
+    "The change goes to the wrong environment or target",
+    "The old credentials are removed before the new ones are confirmed in use"
+  ],
+  "labeledBy": "ai"
 }

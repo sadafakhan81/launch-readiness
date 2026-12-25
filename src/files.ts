@@ -32,6 +32,7 @@ export type Plan = Labels & {
   cutoffDate: string; // search may only see incidents before this date
   title: string;
   plan: string;
+  labeledBy?: "person" | "ai"; // who chose the relevant incidents
 };
 
 export type SecondLabels = Labels & { planId: string };

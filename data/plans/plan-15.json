@@ -3,9 +3,10 @@
   "split": "locked",
   "hasPrecedent": false,
   "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
+  "cutoffDate": "2025-12-24",
+  "title": "Raise the price of the basic plan",
+  "plan": "We're raising the monthly price of the basic plan for new customers. Existing customers keep their current price, and the pricing page and emails will be updated the same morning.",
   "relevantIncidents": [],
-  "expectedRisks": []
+  "expectedRisks": [],
+  "labeledBy": "ai"
 }

@@ -2,10 +2,17 @@
   "id": "plan-05",
   "split": "dev",
   "hasPrecedent": true,
-  "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
-  "relevantIncidents": [],
-  "expectedRisks": []
+  "modeledOn": "cloudflare-cloudflare-outage-on-june-21-2022",
+  "cutoffDate": "2022-06-21",
+  "title": "Change how our busiest locations are reached",
+  "plan": "We're updating the rules that tell the internet how to reach our data centers. We'll start with smaller locations over several days and finish with the busiest ones.",
+  "relevantIncidents": [
+    "facebook-outage-details",
+    "google-16007"
+  ],
+  "expectedRisks": [
+    "Locations become unreachable, including for the engineers who must fix them",
+    "A routing mistake is not caught by the safety test before it spreads"
+  ],
+  "labeledBy": "ai"
 }

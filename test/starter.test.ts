@@ -6,7 +6,10 @@ import { join } from "node:path";
 import { agreement, checkIncidents, checkPlans } from "../src/check.ts";
 import { CHECK_VERSION, isDate, isUsable, writeJson, type Incident, type Plan } from "../src/files.ts";
 import { extract } from "../src/import.ts";
-import { keywords, search } from "../src/search.ts";
+import { combine, keywords, search } from "../src/search.ts";
+import { choose, render } from "../src/brief.ts";
+import { accept } from "../src/review.ts";
+import { score } from "../src/eval.ts";
 import { sentences } from "../src/verify.ts";
 
 const incident = (id: string, date: string, company = "Acme"): Incident => ({
@@ -52,6 +55,31 @@ test("search ranks by shared words, stems them and respects the cutoff", () => {
   expect(ids("rotating credentials", "2025-03-21")).toEqual([]);
   expect(ids("the and of")).toEqual([]);
 });
+test("scores count correct incidents and ignore ones after the cutoff", async () => {
+  const all = [{ ...incident("old", "2020-01-01"), trigger: "Region move" }, { ...incident("other", "2020-02-01"), trigger: "Disk" }, { ...incident("late", "2025-01-01"), trigger: "Region move" }];
+  expect(await score(plan(), all)).toEqual({ id: "plan-01", found: 1, wanted: 1, firstRank: 1, returned: 1, pool: 2 });
+  expect(await score(plan({ relevantIncidents: ["other"] }), all)).toMatchObject({ found: 0, firstRank: null });
+});
+test("combining rewards incidents that rank high in both lists", () => {
+  const [a, b, c] = ["a", "b", "c"].map((id) => ({ incident: incident(id, "2020-01-01"), matched: [] }));
+  expect(combine([[a!, b!], [c!, b!]], 3).map((h) => h.incident.id)).toEqual(["b", "a", "c"]);
+});
+test("a finding must quote the plan and name a real candidate once", () => {
+  const r = { incident: 1, reason: "", planWords: "delete the old ones", risk: "Old keys go too early", applies: true };
+  const kept = (...rulings: (typeof r)[]) => accept(rulings, [incidents[0]!], "We create keys, then  Delete the old ones.").length;
+  expect(kept(r)).toBe(1);
+  expect(kept(r, r)).toBe(1);
+  expect(kept({ ...r, planWords: "skip all the tests" }, { ...r, planWords: "" }, { ...r, incident: 7 }, { ...r, applies: false })).toBe(0);
+});
+test("a brief keeps three strong risks and takes its facts from the records", () => {
+  const findings = ["a", "b", "c", "d"].map((id) => ({ incident: incident(id, "2020-01-01", `Co ${id}`), risk: `risk ${id}`, planWords: "words", reason: "" }));
+  const pick = (finding: number, match: "strong" | "weak" = "strong", question = "Can you undo it?") => ({ finding, reason: "", match, question });
+  expect(choose([pick(3), pick(3), pick(9), pick(1, "weak"), pick(2, "strong", " "), pick(4)], findings).map((r) => r.incident.id)).toEqual(["c", "d"]);
+  expect(choose([1, 2, 3, 4].map((n) => pick(n)), findings)).toHaveLength(3);
+  const page = render("T", "p", choose([pick(1)], findings), 9);
+  for (const s of ["risk a", "Co a, 2020-01-01", findings[0]!.incident.url, "Can you undo it?", "Searched 9"]) expect(page).toContain(s);
+  expect(render("T", "p", [], 9)).toContain("No relevant precedent found");
+});
 test("agreement", () => {
   expect(agreement(["a", "b"], ["b", "c"])).toBeCloseTo(1 / 3);
   expect(agreement([], [])).toBe(1);
@@ -76,6 +104,7 @@ test("the article wins over menus, unless it is too short to be the article", as
 
 // Whole pipeline, with a local server standing in for the web and the LLM.
 let dir: string;
+let embedCalls = 0, reviews = 0;
 let cited = 1, rejections = 0, judged = 0;
 let server: ReturnType<typeof Bun.serve>;
 beforeAll(async () => {
@@ -99,21 +128,56 @@ beforeAll(async () => {
         if (body.text.format.name === "verdict") judged++;
         return Response.json({ output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: JSON.stringify(answer) }] }] });
       }
+      if (pathname === "/gemini/chat/completions") {
+        reviews++;
+        expect(req.headers.get("authorization")).toBe("Bearer free");
+        const { model, messages, response_format } = (await req.json()) as { model: string; messages: { content: string }[]; response_format: { type: string } };
+        expect([model, response_format.type]).toEqual(["test", "json_schema"]);
+        if (messages[1]!.content.includes("<findings>"))
+          return Response.json({ choices: [{ message: { content: JSON.stringify({ picks: [{ finding: 1, reason: "r", match: "strong", question: "Do both keys work?" }] }) } }] });
+        const applies = messages[1]!.content.includes("API keys");
+        const content = JSON.stringify({ rulings: [{ incident: 1, reason: "r", planWords: applies ? "swapping API keys" : "", risk: applies ? "Keys break" : "", applies }] });
+        return Response.json({ choices: [{ message: { content } }] });
+      }
+      if (pathname === "/v1/embeddings") {
+        embedCalls++;
+        const { input } = (await req.json()) as { input: string[] };
+        // Returned out of order on purpose: "keys" and "credentials" point the same way.
+        return Response.json({ data: input.map((t, index) => ({ index, embedding: /keys|credentials/i.test(t) ? [1, 0] : [0, 1] })).reverse() });
+      }
       return new Response("", { status: 404 });
     },
   });
 });
 afterAll(async () => { server.stop(true); await rm(dir, { recursive: true }); });
 
+let extra: Record<string, string> = {};
 const run = async (script: string, ...args: string[]) => {
   const p = Bun.spawn([process.execPath, join(import.meta.dir, "../src", script), ...args], {
-    env: { ...process.env, READINESS_DATA: dir, ARCHIVE_URL: `${server.url}archive/`, OPENAI_BASE_URL: `${server.url}v1`, OPENAI_API_KEY: "test", OPENAI_MODEL: "test", NO_PROXY: "localhost,127.0.0.1", no_proxy: "localhost,127.0.0.1" },
+    env: { ...process.env, READINESS_DATA: dir, ARCHIVE_URL: `${server.url}archive/`, OPENAI_BASE_URL: `${server.url}v1`, OPENAI_API_KEY: "test", OPENAI_MODEL: "test", OPENAI_EMBEDDING_MODEL: "test", NO_PROXY: "localhost,127.0.0.1", no_proxy: "localhost,127.0.0.1", GEMINI_API_KEY: "", ...extra },
     stdout: "pipe", stderr: "pipe",
   });
   const out = (await new Response(p.stdout).text()) + (await new Response(p.stderr).text());
   return { code: await p.exited, out };
 };
 const record = (id: string): Promise<Incident> => Bun.file(join(dir, "incidents", `${id}.json`)).json();
+
+test("search by meaning finds different words and saves what it paid for", async () => {
+  const wanted = { ...incident("wanted", "2020-01-01", "Right"), trigger: "Credentials rotated" };
+  await writeJson(join(dir, "incidents/other.json"), { ...incident("other", "2020-01-01", "Wrong"), trigger: "Disk full" });
+  await writeJson(join(dir, "incidents/wanted.json"), wanted);
+  for (let i = 0; i < 2; i++) expect((await run("search.ts", "swapping API keys", "--by", "meaning")).out).toContain("1. Right, 2020-01-01   (similarity: 1.00)");
+  expect(embedCalls).toBe(1);
+  expect((await run("search.ts", "swapping API keys", "--by", "nonsense")).code).toBe(1);
+  extra = { GEMINI_API_KEY: "free", GEMINI_MODEL: "test", GEMINI_SMALL_MODEL: "test", GEMINI_BASE_URL: `${server.url}gemini` };
+  for (let i = 0; i < 2; i++) expect((await run("review.ts", "We are swapping API keys")).out).toContain('Your plan says:    "swapping API keys"');
+  expect(reviews).toBe(1);
+  const brief = (await run("brief.ts", "We are swapping API keys")).out;
+  for (const s of ["## 1. Keys break", "Right, 2020-01-01", "Do both keys work?"]) expect(brief).toContain(s);
+  expect((await run("review.ts", "New button color")).out).toContain("No relevant precedent found");
+  extra = {};
+  for (const f of ["other", "wanted"]) await rm(join(dir, `incidents/${f}.json`));
+});
 
 test("import, draft, check and db work end to end", async () => {
   await writeJson(join(dir, "sources.json"), [

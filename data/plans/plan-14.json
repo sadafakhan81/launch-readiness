@@ -3,9 +3,10 @@
   "split": "dev",
   "hasPrecedent": false,
   "modeledOn": null,
-  "cutoffDate": "",
-  "title": "",
-  "plan": "",
+  "cutoffDate": "2025-12-24",
+  "title": "Translate the help pages",
+  "plan": "We're publishing our help pages in Spanish and French. Native speakers have reviewed the text, and the pages use the same layout as the English ones.",
   "relevantIncidents": [],
-  "expectedRisks": []
+  "expectedRisks": [],
+  "labeledBy": "ai"
 }
