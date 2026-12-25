@@ -9,3 +9,4 @@ data/readiness.db*
 data/rulings.json
 data/embeddings.json
 data/second-labels
+data/metrics.db*
