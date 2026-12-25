@@ -3,3 +3,7 @@ node_modules/
 data/readiness.db*
 # Full articles belong to their publishers: keep them local
 data/text/*.txt
+data/embeddings.json
+data/model/
+__pycache__/
+data/rulings.json
