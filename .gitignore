@@ -9,3 +9,5 @@ __pycache__/
 data/rulings.json
 deploy/state.json
 data/metrics.db*
+data/approvals.db*
+data/bench/
