@@ -29,4 +29,7 @@ export async function span<T>(step: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Labs can set this to see the full questions and answers. The app never does, because they contain the launch plan. */
+export const lab: { onAnswer?: (a: { name: string; model: string; system: string; user: string; answer: unknown }) => void } = {};
+
 export const noteCall = (call: Call) => void current.getStore()?.calls.push(call);

@@ -36,4 +36,5 @@ def embed(text):
     return [round(float(x), 5) for x in v / np.linalg.norm(v)]
 
 
-json.dump([embed(t) for t in json.loads(sys.stdin.buffer.read())], sys.stdout)
+if __name__ == "__main__":
+    json.dump([embed(t) for t in json.loads(sys.stdin.buffer.read())], sys.stdout)

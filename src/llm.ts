@@ -1,5 +1,5 @@
 import { path, writeJson } from "./files.ts";
-import { noteCall } from "./trace.ts";
+import { lab, noteCall } from "./trace.ts";
 
 /** One structured call to a model: Gemini (has a free tier), or OpenAI if only OPENAI_API_KEY is set. */
 export const MAX_CHARS = 60_000;
@@ -107,9 +107,13 @@ export async function savedAsk<T>(name: string, properties: Record<string, unkno
   shipped ??= load(path("saved-answers.json"));
   const key = new Bun.CryptoHasher("sha256").update([model, "low", system, user].join("\n")).digest("hex");
   const known = saved[key] ?? (await shipped)[key];
-  if (known) return known as T;
+  if (known) {
+    lab.onAnswer?.({ name, model, system, user, answer: known });
+    return known as T;
+  }
   requireKey();
   saved[key] = await ask<T>(name, properties, system, user, model);
   if (!process.env.KEEP_NOTHING) await (writing = writing.then(() => writeJson(file, saved)));
+  lab.onAnswer?.({ name, model, system, user, answer: saved[key] });
   return saved[key] as T;
 }
