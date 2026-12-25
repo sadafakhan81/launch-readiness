@@ -1,13 +1,14 @@
 import { path, writeJson } from "./files.ts";
 
-/** One structured call to a model: Gemini (has a free tier) if GEMINI_API_KEY is set, otherwise OpenAI. */
+/** One structured call to a model: Gemini (has a free tier), or OpenAI if only OPENAI_API_KEY is set. */
 export const MAX_CHARS = 60_000;
 
-const gemini = () => Boolean(process.env.GEMINI_API_KEY);
+const gemini = () => Boolean(process.env.GEMINI_API_KEY) || !process.env.OPENAI_API_KEY;
+export const hasKey = () => Boolean(process.env.GEMINI_API_KEY || (process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL));
 export const modelName = () => (gemini() ? process.env.GEMINI_MODEL || "gemini-3-flash-preview" : process.env.OPENAI_MODEL || "none");
 
 export function requireKey() {
-  if (gemini() || (process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL)) return;
+  if (hasKey()) return;
   console.error("Set GEMINI_API_KEY, or OPENAI_API_KEY and OPENAI_MODEL (see .env.example).");
   process.exit(1);
 }
@@ -86,18 +87,20 @@ export async function ask<T>(name: string, properties: Record<string, unknown>, 
 
 // Loaded once and shared, so calls running at the same time do not overwrite each other.
 let store: Promise<Record<string, unknown>> | undefined;
+let shipped: Promise<Record<string, unknown>> | undefined;
 let writing: Promise<unknown> = Promise.resolve();
 const load = async (file: string) => ((await Bun.file(file).exists()) ? Bun.file(file).json() : {});
 
-/** Like ask, but the same question is only paid for once. Free plans allow few requests a day, and scores should be repeatable. */
+/** Like ask, but the same question is only paid for once. data/saved-answers.json holds the answers for the test plans. Free plans allow few requests a day, and scores should be repeatable. */
 export async function savedAsk<T>(name: string, properties: Record<string, unknown>, system: string, user: string, model = modelName()): Promise<T> {
   const file = path("rulings.json");
   const saved = await (store ??= load(file));
+  shipped ??= load(path("saved-answers.json"));
   const key = new Bun.CryptoHasher("sha256").update([model, "low", system, user].join("\n")).digest("hex");
-  if (!saved[key]) {
-    requireKey();
-    saved[key] = await ask<T>(name, properties, system, user, model);
-    await (writing = writing.then(() => writeJson(file, saved)));
-  }
+  const known = saved[key] ?? (await shipped)[key];
+  if (known) return known as T;
+  requireKey();
+  saved[key] = await ask<T>(name, properties, system, user, model);
+  if (!process.env.KEEP_NOTHING) await (writing = writing.then(() => writeJson(file, saved)));
   return saved[key] as T;
 }

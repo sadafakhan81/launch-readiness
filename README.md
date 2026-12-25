@@ -2,7 +2,7 @@
 
 Given a launch or change plan, find similar past incidents and produce a cited readiness brief: the risks the plan repeats, the checks to run, and "no relevant precedent found" when that is the truth. A person makes the go/no-go call.
 
-**Status: records, search, risk brief and final test done. Deployment next.** 33 past incidents are checked and keyword search works. See [an example brief](examples/plan-01.md). Scores are below.
+**Status: records, search, risk brief, final test and a tested container done. It is not online. Observability next.** 33 past incidents are checked and keyword search works. See [an example brief](examples/plan-01.md). Scores are below.
 
 ## Plan
 
@@ -35,6 +35,7 @@ bun install
 | Search | `bun run search "We are rotating the storage credentials"` | Add `--before 2025-01-01` to see only incidents before a date, or `--by meaning` or `--by both` to use embeddings |
 | Review a plan | `bun run review "We are rotating the storage credentials"` | Read the risks it raises, or "No relevant precedent found". Do not type in confidential plans: they are sent to the model provider |
 | Write a risk brief | `bun run brief plan-01`, or describe a launch in quotes | Read it, check the sources, and make the go or no-go call. Add `--out brief.md` to save it |
+| Open the web page | `bun run serve`, then http://localhost:3000 | The examples need no key and nothing installed. Your own plans need a Gemini key and the Python packages below |
 | Score the search | `bun run eval` | Compare the kinds of search on the practice plans. Keep `--locked` for the one final test |
 | Build the database | `bun run db` | |
 
@@ -100,6 +101,30 @@ Run once on December 24, 2026, on the 5 locked plans, with the code frozen at th
 The brief named at least one correct incident for 3 of the 4 risky plans. For the fourth, "Upgrade the workflow database", it showed one incident and it was not on the answer list.
 
 The brief finds a minority of the relevant incidents, so it can support a review but not replace one. Five plans are too few for a precise score, and AI wrote these plans' answers. These plans have now been used: testing a changed version needs new ones.
+
+## Releasing it
+
+With Docker running and `GEMINI_API_KEY` set:
+
+- `bun run release v1` builds a container and starts it beside the live one. It goes live only if the health check passes **and** a known example gives the right brief.
+- `bun run rollback` goes back to the version before.
+
+On a network that needs its own certificate, set `DOCKER_BUILD_ARGS="--secret id=ca,src=<certificate file>"`.
+
+The container runs read-only, without admin rights, and never writes a launch plan to disk. New plans are capped at 9 a day (`BRIEFS_PER_DAY`), because the free model allows 20 calls a day and a brief needs up to 2. The count restarts with the container.
+
+`/health` checks that the records are loaded, the search model runs and a model key is set. It does not check that the key works, because that would use up the daily limit.
+
+**Rollback drill, December 25, 2026, on one machine:**
+
+| Version | What was wrong | Result |
+| --- | --- | --- |
+| v1 | Nothing | Live |
+| v2 | Outage records missing | Refused by the health check |
+| v3 | Healthy, but kept the weak risks and dropped the strong ones | Refused by the known example |
+| v4 | Same as v3, forced live without tests | `/health` said healthy while briefs were wrong. Rolled back in 0.9 seconds, with about half a second of no answer |
+
+A health check shows that the app is running, not that its answers are right, so a release needs both checks.
 
 ## Writing a launch plan
 

@@ -18,7 +18,7 @@ export async function embed(texts: string[]): Promise<number[][]> {
   if (missing.length) {
     const vectors = await (model === FREE ? freeModel(missing) : openai(model, missing));
     missing.forEach((t, i) => { mine[key(t)] = saved[key(t)] = vectors[i]!; });
-    await writeJson(file, mine);
+    if (!process.env.KEEP_NOTHING) await writeJson(file, mine);
   }
   return texts.map((t) => saved[key(t)]!);
 }

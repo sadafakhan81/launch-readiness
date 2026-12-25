@@ -13,10 +13,21 @@
     "templates": "bun src/templates.ts",
     "check": "bun src/check.ts",
     "db": "bun src/db.ts",
+    "serve": "bun src/server.ts",
+    "build": "bun web/build.ts",
+    "release": "bun deploy/release.ts",
+    "rollback": "bun deploy/release.ts --rollback",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "bun-plugin-tailwind": "^0.1.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }
 }

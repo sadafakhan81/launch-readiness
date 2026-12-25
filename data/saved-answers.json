@@ -1,0 +1,1456 @@
+{
+ "86a4c86d5671e96163bb934b6f66100197a314bc9a8583a102c0211e2c2a03a2": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved service dependencies causing a request flood, while the plan adds servers that increase the number of mesh connections; the plan does not mention safeguarding against connection-related resource exhaustion.",
+    "planWords": "Each server keeps connections open to all the others.",
+    "risk": "A large increase in the number of servers could lead to a combinatorial explosion of open connections that overwhelms the network or system resources.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved data center connectivity and database failover logic, which is unrelated to the plan's action of adding front-end servers to a single group.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved adding nodes to a cluster too quickly causing split-brain states, whereas the plan adds servers to a front-end group where each server connects to all others; the plan does not mention a gradual rollout or coordination safeguard.",
+    "planWords": "We're adding servers to the front-end group that receives all customer requests. Each server keeps connections open to all the others.",
+    "risk": "Rapidly adding many servers that all attempt to establish connections simultaneously could cause a synchronization or connection storm that degrades the cluster.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a resource-intensive query hitting the wrong database, which is unrelated to adding front-end servers.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved a memory leak during server replacement, whereas the plan adds servers to a fleet; the plan does not mention memory monitoring or process limits.",
+    "planWords": "We're adding servers to the front-end group",
+    "risk": "The new servers or the existing ones might experience memory exhaustion if the overhead of maintaining 'connections open to all the others' grows too large.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved the removal of servers reducing capacity below a threshold, whereas the plan is about adding servers.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved network configuration changes and IP block removal, while the plan focuses on scaling out server capacity.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a capacity-limiting network change causing a retry storm, whereas the plan adds capacity but introduces a high-density connection mesh; the plan lacks safeguards against connection storms.",
+    "planWords": "Each server keeps connections open to all the others.",
+    "risk": "The requirement for every server to connect to every other server could trigger a connection storm or overload the network fabric as the group scales.",
+    "applies": true
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved removing minimum healthy host settings, while the plan is focused on adding servers to increase capacity.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved database replication failure and human error during manual recovery, which is unrelated to adding front-end servers.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "75540a00e4a92ece12f6464be24040a124ad2fff3e2727f98bfd8be9ac3f574c": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved a command that removed servers at a scale beyond the intended small operation, while the plan involves running a deletion script on a list of IDs; the plan does not mention limits on scale or speed of removal.",
+    "planWords": "run our existing deletion script on all of them in production.",
+    "risk": "A large-scale automated deletion could inadvertently remove too many resources if the input list or the script logic is flawed.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident was a technical limit (INT32) on database columns, which is unrelated to a bulk deletion of application add-ons.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved an engineer mistakenly wiping a primary database during manual resynchronization, whereas this plan is an automated deletion of specific IDs using a script.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a maintenance command that had a global impact due to an audit tool bug, while the plan involves a script removing IDs in production; the plan does not mention a validation or audit mechanism for impact.",
+    "planWords": "run our existing deletion script on all of them in production.",
+    "risk": "The deletion script might have a wider impact than intended or contain bugs that affect production connectivity/data.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved removing IP blocks where a bug caused total removal instead of partial removal, similar to the plan's bulk deletion of add-ons; the plan lacks mentions of canary steps or safety monitoring.",
+    "planWords": "run our existing deletion script on all of them in production.",
+    "risk": "A bug in the deletion logic or a configuration mismatch could lead to the removal of all apps instead of just the specified IDs.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "The incident was about provisioning new nodes and leader election conflicts, which is unrelated to deleting application add-ons from existing accounts.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved network partitions and database failover logic, which is unrelated to a script-based deletion of customer app IDs.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident was a dependency failure during a server restart, which is unrelated to a targeted bulk deletion script.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident was about a software upgrade affecting queue consumer behavior, whereas this plan is a discrete manual execution of a deletion script.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a configuration change that removed safety thresholds (minimum healthy hosts), while the plan involves a bulk removal operation; the plan does not specify any throttling or capacity safeguards.",
+    "planWords": "run our existing deletion script on all of them in production.",
+    "risk": "Mass deletion without throttling or minimum healthy state checks could cause service degradation or resource exhaustion.",
+    "applies": true
+   }
+  ]
+ },
+ "927c9e55081833e406481b6565bdb4da8d092d8265e011e1f1ed2f8b3aeaf769": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved an integer overflow in a database column; the plan involves adding logic for quota checks. These are different kinds of actions and the plan does not involve database schema changes.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved a rate-limiting mechanism with a logic flaw that caused an infinite loop; the plan involves adding a new quota check that approves every request. The plan does not mention a safeguard against infinite loops or excessive resource consumption from the check logic.",
+    "planWords": "We're adding a new quota check to the service that approves every API request.",
+    "risk": "A logic error in the new quota check could cause requests to hang or consume excessive CPU, leading to a service outage.",
+    "applies": true
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved scaling a fleet beyond tested capacity; the plan involves a logic change (quota check) rather than scaling capacity.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved adding fleet capacity which hit OS thread limits; the plan involves adding a software check. While any code can use threads, the primary action is a logic check, not a capacity increase.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved manual configuration outside of IaC; the plan describes a code rollout and policy replication process, not a manual bypass of tooling.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved an automatic update channel bypassing a gradual rollout; the plan specifically states the code goes out region by region. However, it also states policies are copied to every region within seconds, which creates a global failure domain for the data the code relies on.",
+    "planWords": "The policies it reads are copied to every region within seconds.",
+    "risk": "A bad policy configuration could be pushed globally nearly simultaneously, bypassing the safety of the region-by-region code rollout.",
+    "applies": true
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved human error in an administrative action disabling a service; the plan is about an automated quota check logic.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a service failing because it depended on a central directory; the plan involves the service reading policies locally (after they are copied), but the global synchronization of policies creates a similar centralized risk.",
+    "planWords": "The policies it reads are copied to every region within seconds.",
+    "risk": "The service's ability to process requests depends on the validity of policies synchronized from a central source, which could cause a global failure if the source provides invalid data.",
+    "applies": true
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a script deleting data due to ID confusion; the plan involves a quota check, which is a filtering/approval action, not a data deletion script.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a default timeout setting leading to unintended deletion; the plan is about approving API requests via quota.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "ee77f090d76478fc5ded374668bf96e8fc3e405eff02b0418e4bae6ca9476d88": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident was caused by a network partition during hardware maintenance, whereas this plan updates network routing rules. The plan does not mention safeguards against unsynchronized database states or cross-region failover limits.",
+    "planWords": "Updating the rules that tell the internet how to reach our data centers.",
+    "risk": "A network routing change could cause a partition leading to database inconsistency or unsafe failovers.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved automated scaling and a lack of client back-off, while this plan involves a manual update to internet routing rules.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident was triggered by capacity additions leading to thread exhaustion, while this plan updates routing rules.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a server restart flooding a central directory service, while this plan focuses on internet routing configuration.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved an incorrect network change during scaling that caused a traffic storm, while this plan is a routing update. The plan lacks mention of capacity monitoring or retry limits during the shift.",
+    "planWords": "Updating the rules that tell the internet how to reach our data centers. We'll start with smaller locations over several days and finish with the busiest ones.",
+    "risk": "Routing traffic incorrectly could overwhelm network segments and trigger a traffic storm that blocks recovery.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a configuration update that removed capacity settings, while this plan updates routing rules. The plan does not mention semantic validation of the new rules.",
+    "planWords": "Updating the rules that tell the internet how to reach our data centers.",
+    "risk": "An invalid configuration update could inadvertently reduce the available capacity to reach locations.",
+    "applies": true
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a memory leak triggered by a DNS update, while this plan updates routing rules.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident was caused by a maintenance command that disconnected the backbone and withdrew BGP advertisements, similar to this plan's routing updates. The plan does not mention an audit tool to validate command impact.",
+    "planWords": "Updating the rules that tell the internet how to reach our data centers.",
+    "risk": "A routing command could unintentionally disconnect major network paths or withdraw necessary route advertisements globally.",
+    "applies": true
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved node reprovisioning causing cluster split-brain, while this plan is a network routing change.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved removing IP blocks causing a total loss of configuration due to a propagation bug, while this plan updates routing rules. Although the plan uses a phased approach, it does not mention specific capacity monitoring to catch hidden bugs.",
+    "planWords": "Updating the rules that tell the internet how to reach our data centers. We'll start with smaller locations over several days and finish with the busiest ones.",
+    "risk": "A configuration bug could cause the routing update to delete all reachable paths despite the phased rollout.",
+    "applies": true
+   }
+  ]
+ },
+ "aa650d4b34c78fe919e87fddf09013f494e54a1f3173aa84a6d66de3d1df1f4a": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved a connection failure after a server replacement, while this plan moves to a central directory for address changes; however, the plan does not mention resource limits or alarms for the intake system's memory use if a central lookup fails.",
+    "planWords": "We're switching it to the central directory that all our other services already use, so address changes arrive faster.",
+    "risk": "If the central directory provides an unreachable address or becomes unavailable, the intake system might consume excessive memory trying to reconnect.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved automated leadership selection across regional boundaries during a network partition, whereas this plan involves a service discovery configuration change.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a configuration change that triggered a bug removing all valid states, while this plan involves changing how addresses are retrieved; the plan mentions no validation or canary process.",
+    "planWords": "We're switching it to the central directory that all our other services already use",
+    "risk": "A configuration inconsistency or bug during the switch to the central directory could invalidate all service addresses simultaneously.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a network routing change causing a traffic storm, while this plan changes how a system discovers other services; it does not mention throttling or spare capacity for new lookups.",
+    "planWords": "Our large data intake system finds other services using a local file of addresses. We're switching it to the central directory",
+    "risk": "Moving to a central directory could trigger a storm of requests if the intake system or its targets cycle rapidly.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved a misrouted database query under load, while this plan changes a configuration source; it does not mention load testing the central directory with the large intake system.",
+    "planWords": "Our large data intake system finds other services using a local file of addresses. We're switching it to the central directory",
+    "risk": "The large intake system may overload the central directory with discovery queries if not performance tested at scale.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a manual command removing too many resources, whereas this plan is an architectural migration of service discovery.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a configuration update that reduced fleet capacity for a DNS resolver, while this plan changes the configuration source for service addresses; it lacks validation to ensure valid addresses are always present.",
+    "planWords": "We're switching it to the central directory that all our other services already use, so address changes arrive faster.",
+    "risk": "A configuration error in the central directory could leave the intake system without valid service addresses, similar to the loss of resolver capacity.",
+    "applies": true
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a database replication failure and accidental deletion during manual recovery, whereas this plan is a migration to a central directory.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "d220c7267328285bb1c65dc7b62b96f2f4806d305734fe8a6d0e421e98897d18": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved a network configuration change that triggered a bug, while the plan grants live console access for faster investigation. The plan mentions code review for normal changes but does not address the safeguard of monitoring capacity or configuration consistency checks mentioned in the incident.",
+    "planWords": "Give operators access to the firewall console. We're giving operators access to the live firewall console so they can look into suspicious traffic faster. Firewall changes will still normally go through our code review pipeline.",
+    "risk": "A manual configuration change via the console could trigger a system-wide inconsistency that isn't caught by the code review pipeline.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident was triggered by a maintenance command that disconnected the network, while the plan provides console access for investigation. The incident lacked an audit mechanism to validate command impact, and the plan does not mention restricting or auditing console commands.",
+    "planWords": "Give operators access to the firewall console. We're giving operators access to the live firewall console so they can look into suspicious traffic faster.",
+    "risk": "An operator might issue a destructive command in the live console that disconnects the network due to a lack of command validation.",
+    "applies": true
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved human error during remediation that disabled a service, while the plan grants console access for investigating suspicious traffic. The incident lacked system-level controls to prevent actions on internal accounts, and the plan does not mention such guardrails for the console.",
+    "planWords": "Give operators access to the firewall console. We're giving operators access to the live firewall console so they can look into suspicious traffic faster.",
+    "risk": "An operator could accidentally disable critical internal services while attempting to remediate traffic issues via the live console.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "The incident was caused by an automatic update bypassing a gradual rollout, whereas the plan is about manual console access. There is no shared action or weak point.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident was caused by capacity expansion triggering a thread limit, while the plan is about console access. There is no shared action or weak point.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a deployment tool bug returning the wrong version, while the plan involves manual firewall access. These are different types of actions.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident was a bug in a DDoS mitigation mechanism's logic, while the plan provides console access for traffic investigation. There is no shared action or weak point.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a network configuration change causing routing failures, while the plan allows live console access. The incident lacked commit-confirm/rollback safeguards for manual or automated changes, which the plan does not specify for console access.",
+    "planWords": "Give operators access to the firewall console. We're giving operators access to the live firewall console so they can look into suspicious traffic faster.",
+    "risk": "Manual network changes made in the console could lead to routing failures without a way to automatically roll back the change.",
+    "applies": true
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a database upgrade and stale statistics, while the plan involves firewall console access. These are unrelated technical domains and actions.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved hardware maintenance and database failover logic, while the plan involves firewall console access. There is no shared action or weak point.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "2eb9afc7b8298953d88fa08246160c25d2f7922e51ccbe74d7c6821fabb98c26": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved an automated update bypassing a gradual rollout due to an old channel; the plan involves a routine update with a manual gradual rollout specified, which is the missing safeguard.",
+    "planWords": "rolling out a routine update to a streaming cell, one zone at a time",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved automated scaling activity triggering a surge of connections that overwhelmed the network; the plan involves an automated management system moving work between servers, but does not mention safeguards for client back-off or congestion management.",
+    "planWords": "its management system moves work between servers automatically",
+    "risk": "Automated workload movement could trigger a surge of connections that overwhelms the network if clients do not back off during congestion.",
+    "applies": true
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a latent bug triggered by attempting to contact an unreachable server; while the plan mentions automated movement, there is no specific action involving replacing data servers or reporting agents that matches this failure mode.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a cell growing past a previously untested capacity level; the plan explicitly states the cell carries far more streams than usual but does not mention a safeguard like a size limit or capacity testing for this new level.",
+    "planWords": "The cell carries far more small streams than usual",
+    "risk": "The unusually high stream count may trigger hidden bugs or capacity issues that only appear when the cell exceeds its previously tested size.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved reprovisioning nodes during an upgrade leading to conflicting cluster states; the plan involves a routine update and moving work automatically, but it does not specify reprovisioning or state-synchronization actions that lack the automation safeguard mentioned.",
+    "planWords": "Routine update to the streaming cell",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved connectivity loss during routine maintenance causing database state issues; the plan describes routine updates but does not involve database leadership deselection or cross-regional failover actions.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a network change triggering a re-mirroring storm during scaling; the plan involves automated movement of work (scaling/load balancing) but does not mention safeguards against request storms or spare capacity for recovery.",
+    "planWords": "its management system moves work between servers automatically",
+    "risk": "Automatic movement of work could trigger a massive influx of requests (like a re-mirroring storm) that the cell lacks the spare capacity to handle.",
+    "applies": true
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a configuration removal triggering a bug despite a progressive rollout; the plan takes the action of a progressive rollout, which was the ineffective safeguard in the incident, but does not involve deleting network blocks.",
+    "planWords": "rolling out a routine update to a streaming cell, one zone at a time",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a configuration update removing capacity settings; the plan involves a routine update but does not mention modifying configuration settings related to minimum healthy hosts or throttling.",
+    "planWords": "Routine update to the streaming cell",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a routine restart causing a dependency flood; the plan involves routine updates and automated work movement, but does not indicate it depends on a central directory service or has safeguards against such dependencies.",
+    "planWords": "its management system moves work between servers automatically",
+    "risk": "The management system might flood a central dependency with requests while moving work, causing a cascading failure if that dependency is not isolated.",
+    "applies": true
+   }
+  ]
+ },
+ "3a46fe5395756a5dbaec29c102edc1dfdf4e26c267da7c00e67d6816d400f007": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident was triggered by a version upgrade that changed default timeouts, while this plan changes a UI element's appearance. The plan does not involve queue management or version upgrades.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved infrastructure scaling and hidden capacity bugs, while this plan involves a minor UI change for a small percentage of users. The plan does not involve scaling backend cells or capacity management.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a maintenance command that disconnected global networks, while this plan changes a button's color and text. The plan does not involve network configuration or global maintenance commands.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved internal tool settings causing silent data deletion, while this plan involves a visible UI change. The plan does not involve internal cloud provisioning or deletion settings.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved a database statistics migration during a workflow service upgrade, while this plan is a UI change. The plan does not involve database migrations or workflow service upgrades.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a code path without error handling or a feature flag causing a global crash. This plan changes UI for 5% of visitors but does not mention using a feature flag for the code change or provide error handling details.",
+    "planWords": "changing the color and wording of the checkout button for 5% of visitors",
+    "risk": "A bug in the new button code could cause the page to crash or the checkout to fail for the target group.",
+    "applies": true
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a lack of gradual rollout due to old update channels, while this plan explicitly uses a 5% gradual rollout. The plan includes the safeguard that was missing.",
+    "planWords": "for 5% of visitors",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a network routing configuration change that caused traffic issues, while this plan is a UI change. The plan does not involve BGP policies or internal routing.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a human error in an abuse remediation tool that disabled a service, while this plan is a front-end experiment. The plan does not involve administrative tools or service disablement.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a data type limit (INT32) being exceeded, while this plan changes UI elements. The plan does not involve database schema or primary/foreign key constraints.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "ccedf82dfb9a661e5a19ac8184ce1ac1e53cef042af289beaa971813665c6274": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved a script deleting records (sites) based on incorrect IDs, while this plan uses a cleanup job to delete old plans. The plan does not mention soft deletes, staged rollout, or rollback testing.",
+    "planWords": "a cleanup job will delete old plans",
+    "risk": "The cleanup job might delete active or necessary address records if the identification logic is flawed.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "The incident was caused by a dependency on a central directory service. While the plan mentions independent workers updating endpoints, it does not describe a dependency on a central system that could cause a cascading failure.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a database upgrade where statistics became stale. The plan automates address record updates but does not describe a database migration or provide for automated tests or manual checkpoints.",
+    "planWords": "Automate our address records. We're automating how our service's address records are updated.",
+    "risk": "The automated updates could lead to database performance degradation or data inconsistency without validation checkpoints.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a cell management system misinterpreting status reports during a deployment. The plan involves multiple workers updating endpoints but does not mention load shedding or connection limits to handle potential overhead.",
+    "planWords": "Several independent workers will apply the newest plan to each endpoint",
+    "risk": "Concurrent updates by multiple workers could overwhelm the endpoints or the management system without load-shedding mechanisms.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved a network configuration change without a staggered rollout or commit-confirm rollback. The plan involves updating address records across endpoints but does not mention a staggered rollout strategy.",
+    "planWords": "Several independent workers will apply the newest plan to each endpoint",
+    "risk": "Applying updates to all endpoints simultaneously without a staggered rollout could cause a widespread service disruption if the plan is faulty.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "The incident was triggered by a DNS update failing to reach servers due to a memory leak in a reporting agent. The plan automates address record updates but does not specify memory monitoring or process limits for the workers.",
+    "planWords": "Several independent workers will apply the newest plan to each endpoint",
+    "risk": "The workers or the cleanup job could suffer from resource leaks that degrade system performance over time.",
+    "applies": true
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a maintenance command that disconnected a backbone network due to a lack of impact validation. The plan uses a cleanup job to delete data but does not mention an audit mechanism to validate what is being deleted.",
+    "planWords": "a cleanup job will delete old plans",
+    "risk": "The cleanup job could inadvertently delete critical address records if its logic is not validated by an audit tool.",
+    "applies": true
+   },
+   {
+    "incident": 8,
+    "reason": "The incident was caused by a dependency on a single third-party cloud provider. The plan describes an internal automation process and does not specify external cloud dependencies.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved automated scaling activity triggering a surge of connections without functional back-off logic. The plan involves automated updates to endpoints but does not mention client back-off safeguards.",
+    "planWords": "Several independent workers will apply the newest plan to each endpoint",
+    "risk": "If many workers attempt to update endpoints simultaneously and fail, they may overwhelm the network with retries.",
+    "applies": true
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a manual error during a database resynchronization following a replication failure. While the plan involves deleting data via a cleanup job, it is an automated process rather than a manual maintenance recovery task, and it does not mention backup monitoring.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "ac80aa556f21e51be9bb3b4ec4a3ac59a44c4d37bcf037c3d8c96e10a0e23ea9": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident was caused by a service dependency flooding a central directory; this plan involves publishing content pages but does not involve complex service dependencies or request flooding.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved a configuration update error in DNS infrastructure; this plan is for content translation and does not modify infrastructure or scaling configurations.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident was caused by a maintenance command disconnecting a backbone network; this plan involves content translation and does not involve network maintenance or critical audit-level commands.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved human error in account disablement through an API; this plan is for publishing help pages and does not involve administrative APIs or account management actions.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved code errors in a proxy's logic during a security rollout; this plan is for static content translation and does not involve changing application logic or proxy rules.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a dependency on a single cloud provider for data storage; this plan describes translating help pages and does not address infrastructure redundancy or data store dependencies.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved manual WAF configuration changes outside of standard pipelines; this plan involves publishing content and does not mention modifying network security rules or access controls.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved an automatic security update bypassing gradual rollout; this plan is for a manual content update and does not involve automated software update channels.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a scaling bug triggered by high traffic; this plan is for adding translated pages and does not involve scaling logic or increased capacity limits.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved capacity additions exceeding OS thread limits; this plan is for content publishing and does not involve front-end fleet capacity expansion or system-level resource consumption.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "ed4524d00fc3b6b72e1ba36b909fab71fe3c7faf202fa015eed5c055aa7b9555": {
+  "picks": [
+   {
+    "finding": 2,
+    "reason": "The incident's cause matches the plan's specific risk of fast policy propagation bypassing regional staging.",
+    "match": "strong",
+    "question": "Can you show proof that policy updates undergo a staged rollout rather than applying globally within seconds?"
+   },
+   {
+    "finding": 3,
+    "reason": "The incident's cause highlights a dependency issue, which is relevant to policies synchronized from a central source.",
+    "match": "strong",
+    "question": "Do you have proof that the service can continue operating with cached policies if the central source becomes unavailable?"
+   },
+   {
+    "finding": 1,
+    "reason": "The logic error leading to infinite loops is a general risk applicable to almost any code change.",
+    "match": "weak",
+    "question": "Can you show proof that execution time limits or timeouts are enforced on the new quota check logic?"
+   }
+  ]
+ },
+ "cb42a115a6475317b395621d10df10b5e0afd30246ebd186cbc18bc38514edac": {
+  "picks": [
+   {
+    "finding": 5,
+    "reason": "The plan involves updating routing rules with a phased rollout, which matches the canary rollout and configuration removal pattern of this incident where a bug bypassed safety checks.",
+    "match": "strong",
+    "question": "Can you show proof that a software bug cannot bypass the progressive rollout safety checks and delete all route paths simultaneously?"
+   },
+   {
+    "finding": 2,
+    "reason": "The plan involves shifting traffic to and from data centers, matching the risk of misrouting traffic to lower capacity areas and causing traffic storms.",
+    "match": "strong",
+    "question": "Can you provide proof that the target data centers have enough spare capacity and proper retry logic to handle a sudden traffic shift without getting overwhelmed?"
+   },
+   {
+    "finding": 1,
+    "reason": "The plan updates data center routing rules, which shares the risk of network partitions and database inconsistency across locations.",
+    "match": "weak",
+    "question": "Do you have proof that database promotion is restricted across regional boundaries to prevent unsafe failovers during a network partition?"
+   },
+   {
+    "finding": 3,
+    "reason": "The plan involves updating network rules, which could share the risk of invalid configuration changes reducing capacity.",
+    "match": "weak",
+    "question": "Can you show proof that configuration updates have semantic validation to prevent removing minimum healthy routing thresholds?"
+   },
+   {
+    "finding": 4,
+    "reason": "The plan changes network rules, posing a general risk of disconnecting network paths due to commands or bugs.",
+    "match": "weak",
+    "question": "Do you have proof that a reliable audit mechanism validates critical routing commands before they execute globally?"
+   }
+  ]
+ },
+ "4bd987fff79d3b6281d4f96e291046cd80dd787663971e94a71ce1dc1b7f574e": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The incident root cause involves a central dependency failure unrelated to peer-to-peer server connections, which could apply to almost any launch.",
+    "match": "weak",
+    "question": "Can you provide proof that the central directory has sufficient capacity to handle the increased connection load from the new servers?"
+   },
+   {
+    "finding": 2,
+    "reason": "The plan involves adding multiple servers simultaneously, directly mirroring the rapid provisioning risk of the incident where connection storms and cluster split-brain occurred.",
+    "match": "strong",
+    "question": "Do you have automated checks in place to prevent split-brain states and connection storms when provisioning the new servers?"
+   },
+   {
+    "finding": 3,
+    "reason": "The risk of memory exhaustion from persistent connections relates directly to the plan's architecture of servers keeping connections open to all others.",
+    "match": "strong",
+    "question": "Can you show proof that per-process memory limits and alarms are configured to prevent memory exhaustion from the full mesh connections?"
+   },
+   {
+    "finding": 4,
+    "reason": "The plan explicitly relies on every server connecting to every other server, which risks a connection or re-mirroring storm similar to the cited incident.",
+    "match": "strong",
+    "question": "Did you verify that the network fabric has enough spare capacity and proper backoff logic to absorb a simultaneous connection storm from all servers?"
+   }
+  ]
+ },
+ "7183aa370cde819d82109fac5940c478734836340a3d0987e7d9382c4c3d849b": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The incident's cause was a tool allowing too many resources to be removed too quickly without rate limiting, which directly matches the risk of running a bulk deletion script on production accounts.",
+    "match": "strong",
+    "question": "Does the deletion script enforce a strict rate limit and maximum batch size to prevent removing more resources than intended in a single run, and can you provide proof of this throttling mechanism?"
+   },
+   {
+    "finding": 4,
+    "reason": "The incident involved removing critical settings and operating without minimum healthy state checks, which is relevant to mass deletion without safeguards.",
+    "match": "weak",
+    "question": "Does the plan include validation to ensure that resource deletions halt automatically if error rates exceed a safe threshold, and can you show test results proving this behavior?"
+   },
+   {
+    "finding": 3,
+    "reason": "The incident involved a bug causing a global removal instead of a targeted one, which is a general risk for any deletion script.",
+    "match": "weak",
+    "question": "Have you verified that the input list of IDs is validated to prevent malformed queries from targeting unintended resources, and can you provide the test output confirming this?"
+   },
+   {
+    "finding": 2,
+    "reason": "The incident was caused by an audit tool bug during a maintenance command, representing a generic risk of bugs during production operations.",
+    "match": "weak",
+    "question": "Has the deletion script been dry-run in a staging environment to audit its exact impact on production data, and can you show the audit logs?"
+   }
+  ]
+ },
+ "466ad37ef9eac42e0cee764207b6e1fe7d43f3ece415ec26f451a29021c53c48": {
+  "picks": [
+   {
+    "finding": 2,
+    "reason": "The incident involves a live maintenance command causing network disruption, directly mirroring the risks of giving operators interactive console access without command validation.",
+    "match": "strong",
+    "question": "Can you show proof that all destructive console commands require automated impact validation and multi-person authorization before execution?"
+   },
+   {
+    "finding": 4,
+    "reason": "Manual changes made directly in the console can cause routing or configuration failures that require an automatic rollback mechanism, matching the plan's shift to live operational changes.",
+    "match": "strong",
+    "question": "Does every manual change made via the console automatically enforce a commit-confirm rollback mechanism to revert bad routing states?"
+   },
+   {
+    "finding": 3,
+    "reason": "Operators using a live console could accidentally target critical infrastructure due to insufficient input validation, similar to past abuse remediation errors.",
+    "match": "strong",
+    "question": "Do system-level guardrails block operators from executing remediation actions on critical internal accounts or core services via the console?"
+   },
+   {
+    "finding": 1,
+    "reason": "The incident deals with configuration inconsistencies, but the plan emphasizes that changes normally go through code review, making this link more general.",
+    "match": "weak",
+    "question": "Is there automated detection in place to catch discrepancies between live console state and the configuration pipeline?"
+   }
+  ]
+ },
+ "3597022816e49152c31f53576756206ce08057f20e0074f241b5272d077a6f97": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The incident's cause involves automated workload movement triggering connection surges that overwhelm the network, which directly matches the plan's automated movement of work between servers.",
+    "match": "strong",
+    "question": "Can you provide proof that clients have been tested to correctly back off and stop retrying during simulated network congestion caused by automated workload movement?"
+   },
+   {
+    "finding": 2,
+    "reason": "The incident's cause is a hidden bug triggered by exceeding previous capacity limits, which matches the plan noting the cell carries far more small streams than usual.",
+    "match": "strong",
+    "question": "Can you provide proof that this cell's current stream count remains strictly within previously tested capacity limits?"
+   },
+   {
+    "finding": 3,
+    "reason": "The incident involved a re-mirroring storm due to automated recovery, which shares a general risk with automated work movement in the plan.",
+    "match": "weak",
+    "question": "Do you have proof that the system has enough spare capacity and rate-limiting to absorb a massive influx of requests if work is automatically moved?"
+   },
+   {
+    "finding": 4,
+    "reason": "The incident involved a cascading failure from flooding a central dependency, which is a general risk of automated system actions.",
+    "match": "weak",
+    "question": "Can you show proof that the management system is isolated from central dependencies and will not cause cascading failures when moving work?"
+   }
+  ]
+ },
+ "1de41abab82b64403bc510aa83210f9d65c1ef1ffcc4c9bb85377580bc5255f6": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The link is general because any UI code change could theoretically have a bug, rather than sharing a specific architectural failure mode with database policy checks.",
+    "match": "weak",
+    "question": "Do you have a rollback plan and error monitoring in place to detect if the checkout failure rate increases for the target group?"
+   }
+  ]
+ },
+ "c13c39d3d8361bbb4166ab16df36db55ceca33dd6239da14791e755667908663": {
+  "picks": [
+   {
+    "finding": 2,
+    "reason": "The plan involves switching a critical configuration source, matching the risk of a configuration inconsistency invalidating addresses simultaneously.",
+    "match": "strong",
+    "question": "Can you show proof that a progressive rollout with validation has been tested to prevent a configuration error from taking down all service addresses at once?"
+   },
+   {
+    "finding": 4,
+    "reason": "Moving a large intake system to a shared central directory directly introduces the risk of overloading that directory with discovery queries.",
+    "match": "strong",
+    "question": "Do you have proof from performance tests at realistic scale that the central directory can handle the discovery query load from the large intake system?"
+   },
+   {
+    "finding": 1,
+    "reason": "The plan changes how addresses are fetched, but the risk of a memory leak from failed reconnections is a general failure mode rather than specific to this migration.",
+    "match": "weak",
+    "question": "Can you show proof that the intake system has limits and alarms for memory usage if it continuously attempts to reconnect to unreachable addresses?"
+   },
+   {
+    "finding": 5,
+    "reason": "This raises configuration errors in directory services, which overlaps with the configuration risk covered more specifically in finding 2.",
+    "match": "weak",
+    "question": "Do you have proof that semantic validation is in place to prevent invalid configurations from stripping out all valid service addresses?"
+   },
+   {
+    "finding": 3,
+    "reason": "The link to a re-mirroring storm caused by network changes is too general for a simple address directory switch.",
+    "match": "weak",
+    "question": "Can you provide proof that the system includes retry logic and spare capacity to handle a storm of connection requests?"
+   }
+  ]
+ },
+ "ba629874cff0e1cfa734f852d4d08d8da82125130c2ecacc8786cc6c6eafa86e": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The incident's cause involves a script deleting unintended resources due to flawed identification logic, which directly maps to the plan's cleanup job deleting old plans.",
+    "match": "strong",
+    "question": "Do you have soft deletes implemented along with a tested rollback plan to prevent the cleanup job from permanently deleting active address records?"
+   },
+   {
+    "finding": 4,
+    "reason": "The incident highlights widespread disruption from applying changes without a staggered rollout, directly addressing the plan's use of independent workers applying plans to all endpoints.",
+    "match": "strong",
+    "question": "Have you implemented a staggered rollout strategy with automated rollback capabilities to prevent faulty plans from impacting all endpoints simultaneously?"
+   },
+   {
+    "finding": 7,
+    "reason": "The incident deals with multiple clients overwhelming the network due to aggressive retries without proper back-off, matching the plan's independent workers updating endpoints.",
+    "match": "strong",
+    "question": "Do the workers include robust exponential back-off and retry limits that have been tested under high congestion scenarios?"
+   },
+   {
+    "finding": 3,
+    "reason": "The risk is about concurrent updates overwhelming the system, but the specific failure mode in the incident relates to late status reports and shard counts rather than address record updates.",
+    "match": "weak",
+    "question": "Do you have load-shedding mechanisms and connection limits in place to handle the traffic generated by several independent workers?"
+   },
+   {
+    "finding": 6,
+    "reason": "The incident involves an audit tool bug causing network disconnection, which is a generic risk of automation commands rather than a direct match to address cleanup.",
+    "match": "weak",
+    "question": "Is there a reliable audit mechanism to validate the precise impact of the cleanup job before it deletes old plans?"
+   },
+   {
+    "finding": 2,
+    "reason": "The incident discusses database statistics and upgrades, which is a general concern for any data-heavy service rather than specific to this address automation plan.",
+    "match": "weak",
+    "question": "Have you added automated tests and validation checkpoints to ensure address updates do not cause data inconsistency or performance degradation?"
+   },
+   {
+    "finding": 5,
+    "reason": "Resource leaks and memory usage can happen in almost any long-running process, making this a general concern rather than specific to address record automation.",
+    "match": "weak",
+    "question": "Do you have alarms configured on each worker process's memory and resource consumption to detect potential leaks?"
+   }
+  ]
+ },
+ "bbab8ece815b1c8d9288ca3dab9e09f91744001b512c7648adf8e7ae0a1391c1": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "A deployment tool bug in Incident 1 returned incorrect version data; the plan involves manually deploying new credentials from the command line. The plan does not mention pre-checks or validation steps.",
+    "planWords": "deploy them to the gateway from the command line",
+    "risk": "Manual entry or deployment of incorrect credentials could cause a connection failure without validation.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "Incident 2 involved a network partition and unsynchronized states; the plan is about storage credential rotation. The kind of action is different.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "Incident 3 involved human error during a routine action that accidentally disabled a service; the plan involves an engineer manually creating and deleting credentials via the command line. The plan does not mention any validation or safeguards to prevent accidental deletion of active credentials.",
+    "planWords": "An engineer will create new ones, deploy them to the gateway from the command line, then delete the old ones.",
+    "risk": "An engineer might delete the active credentials instead of the old ones, leading to an outage.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "Incident 4 involved a silent default setting causing deletion; the plan is a deliberate manual rotation. The failure mode does not match.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "Incident 5 involved a script with incorrect IDs causing mass deletion; the plan involves an engineer manually deleting old credentials. The plan does not mention a soft-delete or rollback safeguard.",
+    "planWords": "then delete the old ones",
+    "risk": "Deleting the wrong credentials could immediately break storage access with no mentioned recovery path.",
+    "applies": true
+   },
+   {
+    "incident": 6,
+    "reason": "Incident 6 involved provisioning speed causing cluster split; the plan is a sequential credential rotation. The logic does not apply.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "Incident 7 involved load-induced failures in cell management; the plan is a simple credential rotation. No similarity in action.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "Incident 8 involved a manual command removing too many resources too quickly without limits; the plan involves an engineer manually deleting credentials. The plan lacks any safeguard to ensure the new credentials work before deleting the old ones.",
+    "planWords": "then delete the old ones.",
+    "risk": "The deletion of old credentials could occur before the new ones are functional, causing an immediate service failure.",
+    "applies": true
+   },
+   {
+    "incident": 9,
+    "reason": "Incident 9 involved configuration propagation bugs; the plan is a manual credential replacement. The technical context is different.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "Incident 10 involved a configuration change without commit-confirm or staggered tests; the plan is a manual update without a verification step before the final deletion.",
+    "planWords": "An engineer will create new ones, deploy them to the gateway from the command line, then delete the old ones.",
+    "risk": "The new configuration might be broken, and without a verification step, deleting the old credentials prevents an easy rollback.",
+    "applies": true
+   }
+  ]
+ },
+ "cd6c4cc15e4618d7377b9d245d154712b80bd7c5b8e11cb66401b672b1ebd74f": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved database unsynchronization during a network partition, while this plan involves a major version database upgrade and traffic switch; the plan does not mention safeguards against cross-region promotion or latency issues.",
+    "planWords": "We'll run the old and new versions side by side, then switch traffic to the new one.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved an automated security update bypassing gradual rollout, while this plan is a manual database upgrade; the plan does not describe a staggered or gradual traffic rollout.",
+    "planWords": "then switch traffic to the new one.",
+    "risk": "A sudden switch of all traffic to the new database version could cause a widespread failure if the new version has compatibility issues.",
+    "applies": true
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved fleet scaling beyond tested capacity, while this plan is a database version upgrade; the plan does not mention capacity limits or testing against specific scale thresholds.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved a network configuration change without staggered rollouts or commit-confirm, while this plan performs a database upgrade and traffic switch; the plan does not mention staggered rollouts or automated rollback.",
+    "planWords": "then switch traffic to the new one.",
+    "risk": "The plan lacks a staggered rollout or an automated way to roll back the database traffic switch if the new version fails.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved a network change causing a re-mirroring storm, while this plan is a database version upgrade; the plan does not mention retry logic or spare capacity for synchronization.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a routine restart creating a dependency storm, while this plan is a version upgrade; the plan does not mention isolating dependencies or fallback mechanisms.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a software version upgrade (RabbitMQ) where a behavioral change went unnoticed due to poor alerting, while this plan is a major version database upgrade; the plan is silent on monitoring or queue alerts.",
+    "planWords": "We're upgrading the database that runs customer workflows by two major versions.",
+    "risk": "A major version upgrade can introduce subtle behavioral changes that lead to resource exhaustion if not monitored by specific alerts.",
+    "applies": true
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a deployment to a server with a novel workload, while this plan is a database upgrade; the plan does not mention load shedding or connection limits.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved an automated scaling activity triggering a bug in retry logic, while this plan is a database version upgrade; the plan does not mention client back-off settings.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a facility failure revealing hidden dependencies, while this plan is a database version upgrade; the plan does not mention chaos testing or cross-facility dependency management.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "06941083b7e9df8efefbcc15be6295b31a85906dbbb9598c7e542953c09099fd": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved a latent software bug triggered by a new deployment; the plan turns off a testing tool and uses a configuration system. The plan does not mention logic loops or execution limits.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved a configuration change that propagated incorrectly and bypassed a canary; the plan uses a global configuration system that reaches every server within seconds, implying no progressive rollout or canary safeguard.",
+    "planWords": "We'll use the global configuration system, which reaches every server within seconds.",
+    "risk": "A configuration error could propagate to all servers simultaneously without the opportunity for early detection via a canary.",
+    "applies": true
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a bypass of gradual rollout using a global update channel; the plan explicitly uses a global configuration system that updates all servers in seconds, bypassing gradual rollout.",
+    "planWords": "We'll use the global configuration system, which reaches every server within seconds.",
+    "risk": "A global rollout of a configuration change or the removal of a safeguard could cause a widespread outage across all regions at once.",
+    "applies": true
+   },
+   {
+    "incident": 4,
+    "reason": "The incident involved an audit tool failing to prevent a destructive command; the plan involves disabling a testing tool (audit mechanism) and pushing changes via a global system without mentioning an alternative validation safeguard.",
+    "planWords": "Turn off the firewall rule testing tool. We're turning off an internal tool that tests firewall rules",
+    "risk": "Invalid or dangerous firewall configurations could be pushed to the entire network without being caught by an automated testing or audit layer.",
+    "applies": true
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved resource exhaustion (threads) during a capacity change; the plan is about disabling a tool and changing configuration delivery. There is no link between these actions and thread management.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved a manual change bypassing infrastructure-as-code; the plan is a deliberate decommissioning of a tool but does not discuss manual vs. automated pipelines or IAM controls.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a dependency on a central service causing a cascading failure; the plan uses a global configuration system but does not describe the dependencies of the servers on that system.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a failure in retry logic (back-off) during a surge; the plan involves turning off a testing tool and changing configuration delivery. These actions do not relate to client retry behavior.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a database statistics failure during an upgrade; the plan is about firewall testing and configuration delivery, which is unrelated to database maintenance operations.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved a configuration update that lacked semantic validation and caused capacity loss; the plan removes a testing tool that provides validation for firewall rules and uses a global system with no mentioned validation safeguards.",
+    "planWords": "Turn off the firewall rule testing tool. We're turning off an internal tool that tests firewall rules",
+    "risk": "A configuration that is syntactically correct but semantically destructive (like blocking all traffic) could be pushed globally because the validation tool was disabled.",
+    "applies": true
+   }
+  ]
+ },
+ "a8ca2a5b4f77d8a534dfa8704da4f3b34d9c1f44b095022c3606ff2cba087100": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "A network partition triggered an automated failover across data centers that caused state desynchronization. The plan deploys a service across three data centers but does not mention safeguards against cross-data-center leadership promotion or synchronization issues during partitions.",
+    "planWords": "It runs on our high-availability cluster across three data centers. Its log processing runs in one of them for now.",
+    "risk": "A network partition could trigger a split-brain state or an unsafe database failover between the data centers.",
+    "applies": true
+   },
+   {
+    "incident": 2,
+    "reason": "An automated scaling activity triggered a connection surge without functional back-off. The plan describes launching a new product on a shared cluster but does not address client back-off or congestion control.",
+    "planWords": "Launch analytics on the high-availability cluster. We're launching a new analytics product.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "A network configuration change caused routing failures and overloaded clusters. The plan involves launching a service on a cluster but does not mention network configuration changes or staggered rollouts with specific tests.",
+    "planWords": "Launch analytics on the high-availability cluster.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "Scaling a fleet past known capacity levels triggered a hidden bug. The plan is for a new product launch rather than scaling an existing fleet to new thresholds, and it does not mention capacity limits.",
+    "planWords": "Launch analytics on the high-availability cluster.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "A maintenance command accidentally disconnected the backbone network. This plan is for a product launch, not a maintenance command, and lacks mention of command auditing.",
+    "planWords": "Launch analytics on the high-availability cluster.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "Reprovisioning nodes led to multiple leaders and split clusters. The plan deploys to multiple data centers but does not describe node provisioning or safeguards against split clusters.",
+    "planWords": "It runs on our high-availability cluster across three data centers.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "A restart flooded a shared dependency (central directory), causing a cascade. The plan launches a new product on a shared high-availability cluster but doesn't mention how it handles the unavailability of shared dependencies.",
+    "planWords": "Launch analytics on the high-availability cluster.",
+    "risk": "The new analytics product might depend on shared cluster services in a way that causes a failure if those services are unavailable.",
+    "applies": true
+   },
+   {
+    "incident": 8,
+    "reason": "A network routing error triggered a resource storm (re-mirroring). This plan is a product launch, not a network change or scaling activity, and doesn't mention retry logic for resource storms.",
+    "planWords": "Launch analytics on the high-availability cluster.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "A manual error during database resynchronization led to data loss. The plan mentions multi-site deployment but does not detail database replication safeguards or backup alerts.",
+    "planWords": "It runs on our high-availability cluster across three data centers. Its log processing runs in one of them for now.",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "A memory leak was triggered by failure to reach a server. The plan involves a single data center for log processing while the product is multi-site, but doesn't mention memory monitoring per process.",
+    "planWords": "Its log processing runs in one of them for now.",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "d9c04a60356db93372872d0df89961e8eb2d61f3989eaa92e972a0c836668f7e": {
+  "rulings": [
+   {
+    "incident": 1,
+    "reason": "The incident involved scaling a fleet to new capacity levels, while this plan updates a pricing value for new customers. These are different kinds of actions and the plan does not involve fleet capacity management.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 2,
+    "reason": "The incident involved an internal tool setting error leading to accidental service deletion, whereas this plan updates a marketing price point. The plan does not involve service lifecycle configuration via internal tools.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 3,
+    "reason": "The incident involved a network configuration change that impacted routing, while this plan involves a business-level price change. There is no technical overlap in the action or the infrastructure impact.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 4,
+    "reason": "The incident was triggered by a technical capacity addition hitting OS thread limits, while this plan is a pricing update. The plan does not involve increasing front-end fleet capacity.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 5,
+    "reason": "The incident involved automated scaling and networking client retry storms, whereas this plan involves a static pricing change. The plan does not involve networking clients or automated scaling logic.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 6,
+    "reason": "The incident involved human error during an abuse remediation action that disabled a service, whereas this plan is an intentional marketing update. The plan does not involve account or service disablement logic.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 7,
+    "reason": "The incident involved a technical deployment causing shard management failure, while this plan is a pricing change. The plan does not involve workload profiling or cell management systems.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 8,
+    "reason": "The incident involved a server restart and a hidden dependency on a central directory, whereas this plan updates pricing data. The plan does not involve server restarts or architectural dependency changes.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 9,
+    "reason": "The incident involved a manual WAF configuration error, while this plan is a price update. The plan does not involve modifying security infrastructure or web application firewall settings.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   },
+   {
+    "incident": 10,
+    "reason": "The incident involved automated DNS updates overwriting healthy configurations, whereas this plan is a manual/scheduled pricing update. The plan does not involve DNS management or automated state workers.",
+    "planWords": "",
+    "risk": "",
+    "applies": false
+   }
+  ]
+ },
+ "88af9b7e57385c7f62181410e8f1c348ad76bbaa7b9cfae7291438d5b61c4131": {
+  "picks": [
+   {
+    "finding": 1,
+    "reason": "The incident directly addresses multi-data center high-availability clusters and cross-region failover risks mentioned in the plan.",
+    "match": "strong",
+    "question": "Have you verified that database primaries are restricted from promoting across regional boundaries to prevent split-brain states?"
+   },
+   {
+    "finding": 2,
+    "reason": "The link is general as any service launch could potentially depend on shared resources or cause cascading failures.",
+    "match": "weak",
+    "question": "Can you provide proof that the analytics product can gracefully handle outages of central directory or shared cluster services?"
+   }
+  ]
+ },
+ "7894cdcc45783f088a91a5b56861887adc0ceb4728be9f16865a4c84e058a818": {
+  "picks": [
+   {
+    "finding": 2,
+    "reason": "The incident directly matches the risk of an abrupt traffic switch without a validated gradual rollout and automated rollback mechanism.",
+    "match": "strong",
+    "question": "Can you show proof that the traffic switch uses a staggered rollout with an automated rollback mechanism?"
+   },
+   {
+    "finding": 3,
+    "reason": "The incident highlights behavior changes in a major version upgrade, but the plan already addresses running side by side, making this link more general.",
+    "match": "weak",
+    "question": "Do you have specific alerts configured for resource exhaustion or unhandled timeouts during the upgrade?"
+   },
+   {
+    "finding": 1,
+    "reason": "The incident root cause is about legacy automatic update channels bypassing gradual rollouts, which is unrelated to a manual database major version upgrade.",
+    "match": "weak",
+    "question": "Does the traffic switch follow a documented gradual rollout schedule that can be paused?"
+   }
+  ]
+ },
+ "f1cd9deb3c7792e8e9f47fdf63e32dd4e938ad177cde76cae1731139643ebeaa": {
+  "picks": [
+   {
+    "finding": 3,
+    "reason": "The incident's cause involves a script or manual command acting on the wrong resource due to a lack of validation or soft-delete safeguards, directly matching the risk of deleting the wrong credentials in the plan.",
+    "match": "strong",
+    "question": "Can you verify that a staged rollout with soft deletes or an immediate recovery path is in place before the old credentials are removed?"
+   },
+   {
+    "finding": 2,
+    "reason": "The incident highlights human error and insufficient validation during a manual administrative action, which matches the risk of an engineer deleting the active credentials instead of the old ones.",
+    "match": "strong",
+    "question": "Does the deployment process include a validation check to ensure the active credentials cannot be accidentally deleted?"
+   },
+   {
+    "finding": 1,
+    "reason": "The incident's cause involves deploying unvalidated configurations from the command line that result in authentication or authorization failures, similar to manually deploying storage credentials without pre-checks.",
+    "match": "strong",
+    "question": "Have you implemented pre-checks to validate the new credentials before they are deployed to the gateway?"
+   },
+   {
+    "finding": 4,
+    "reason": "The link is general to operational errors during deletion commands, but the root cause specifically addresses bulk tooling limits rather than credential rotation steps.",
+    "match": "weak",
+    "question": "Is there a safeguard to prevent the immediate deletion of old credentials before confirming the new ones are fully functional?"
+   },
+   {
+    "finding": 5,
+    "reason": "The connection is general regarding configuration changes causing outages without verification steps, but the root cause is specific to BGP policy re-ordering.",
+    "match": "weak",
+    "question": "Do you have an automated rollback mechanism ready if the new credentials fail to work properly?"
+   }
+  ]
+ },
+ "4162ca21d94e55bc9dc1b04284bd5e819c98d66fa6d7ce74a3c727a6c32fbb87": {
+  "picks": [
+   {
+    "finding": 3,
+    "reason": "The plan explicitly states turning off the firewall rule testing tool, matching the past incident where a lack of an audit/testing mechanism allowed dangerous commands to execute.",
+    "match": "strong",
+    "question": "Have you verified that a secondary validation mechanism is active to catch invalid firewall configurations before they reach production?"
+   },
+   {
+    "finding": 1,
+    "reason": "The plan mentions using a global configuration system that reaches every server within seconds, directly addressing the risk of simultaneous global propagation without a canary.",
+    "match": "strong",
+    "question": "Can you show proof that a staged canary rollout is being used instead of an immediate global update?"
+   },
+   {
+    "finding": 2,
+    "reason": "The risk is a global rollout causing a widespread outage, which is a general concern for fast changes.",
+    "match": "weak",
+    "question": "Does the team have automated alerts to detect regional failures within the first seconds of the global configuration push?"
+   },
+   {
+    "finding": 4,
+    "reason": "The risk relates to semantically destructive configurations being pushed, which applies to any configuration change.",
+    "match": "weak",
+    "question": "Is there a check to prevent the new setting from resolving to a destructive default value?"
+   }
+  ]
+ }
+}

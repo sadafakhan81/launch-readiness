@@ -224,3 +224,22 @@ test("import, draft, check and db work end to end", async () => {
   expect(check.code).toBe(1);
   expect(check.out).toContain("2 of 30 incidents checked");
 });
+
+test("the server answers examples without a key, and says it is not healthy", async () => {
+  const p = Bun.spawn([process.execPath, join(import.meta.dir, "../src/server.ts")], {
+    env: { PATH: process.env.PATH, PORT: "0", KEEP_NOTHING: "1", PYTHON: "false" }, stdout: "pipe", stderr: "ignore",
+  });
+  try {
+    let url = "";
+    for await (const chunk of p.stdout) if ((url = new TextDecoder().decode(chunk).match(/http:\S+/)?.[0] ?? "")) break;
+    const post = (body: object) => fetch(`${url}/api/brief`, { method: "POST", body: JSON.stringify(body) });
+    expect((await (await post({ example: "plan-01" })).json()).risks[0].id).toBe("amazon-41926");
+    expect((await (await post({ example: "plan-13" })).json()).risks).toEqual([]);
+    expect((await post({ plan: "We are changing how our servers start up." })).status).toBe(503);
+    expect((await post({ plan: "short" })).status).toBe(400);
+    expect((await post({ example: "plan-03" })).status).toBe(404);
+    expect((await fetch(`${url}/health`)).status).toBe(503);
+    expect(await (await fetch(url)).text()).toContain("<title>Launch readiness</title>");
+    expect((await fetch(`${url}/server.ts`)).status).toBe(404);
+  } finally { p.kill(); }
+});
