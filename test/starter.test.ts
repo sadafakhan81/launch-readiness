@@ -8,6 +8,7 @@ import { CHECK_VERSION, isDate, isUsable, writeJson, type Incident, type Plan } 
 import { extract } from "../src/import.ts";
 import { combine, keywords, search } from "../src/search.ts";
 import { choose, render } from "../src/brief.ts";
+import { Monitor, percentile } from "../src/monitor.ts";
 import { accept } from "../src/review.ts";
 import { score } from "../src/eval.ts";
 import { sentences } from "../src/verify.ts";
@@ -227,7 +228,7 @@ test("import, draft, check and db work end to end", async () => {
 
 test("the server answers examples without a key, and says it is not healthy", async () => {
   const p = Bun.spawn([process.execPath, join(import.meta.dir, "../src/server.ts")], {
-    env: { PATH: process.env.PATH, PORT: "0", KEEP_NOTHING: "1", PYTHON: "false" }, stdout: "pipe", stderr: "ignore",
+    env: { PATH: process.env.PATH, PORT: "0", KEEP_NOTHING: "1", METRICS_DB: ":memory:", PYTHON: "false" }, stdout: "pipe", stderr: "ignore",
   });
   try {
     let url = "";
@@ -242,4 +243,31 @@ test("the server answers examples without a key, and says it is not healthy", as
     expect(await (await fetch(url)).text()).toContain("<title>Launch readiness</title>");
     expect((await fetch(`${url}/server.ts`)).status).toBe(404);
   } finally { p.kill(); }
+});
+
+test("alerts start once, end once, and leave out examples", () => {
+  const said: string[] = [];
+  const m = new Monitor(":memory:", (line) => said.push(line));
+  const call = { model: "big", input: 10, output: 10, ok: true };
+  const add = (kind: "new" | "example", outcome: "ok" | "model", ms: number, calls = 1) => m.add(kind, outcome, ms, { from: 0, spans: [], calls: Array(calls).fill(call) });
+  add("example", "ok", 90_000, 0); add("example", "ok", 90_000, 0);
+  add("new", "ok", 25_000);
+  expect(said).toEqual([]); // one slow plan is not a pattern
+  add("new", "ok", 25_000); add("new", "ok", 1_000);
+  expect(said).toEqual(["ALERT 2 of the last 2 new plans took longer than 20 seconds."]);
+  for (let i = 0; i < 3; i++) add("new", "ok", 1_000);
+  expect(said.at(-1)).toBe("RESOLVED slow");
+  add("new", "model", 1_000); add("new", "model", 1_000);
+  expect(m.alerts().map((a) => a.name)).toEqual(["failing"]);
+  add("new", "ok", 1_000, 8);
+  expect(m.callsToday()).toEqual({ big: 16 });
+  expect(m.alerts().map((a) => a.name)).toEqual(["failing", "limit"]);
+  m.addKnownExample(false, "it cited nothing");
+  expect(m.alerts()[0]!.name).toBe("wrong");
+  expect([m.report().plans.new, m.report().plans.ok, m.newToday()]).toEqual([9, 7, 9]);
+});
+test("percentiles", () => {
+  const to100 = Array.from({ length: 100 }, (_, i) => i + 1);
+  expect([50, 95, 99].map((p) => percentile(to100, p))).toEqual([50, 95, 99]);
+  expect([percentile([7], 99), percentile([], 50)]).toEqual([7, null]);
 });

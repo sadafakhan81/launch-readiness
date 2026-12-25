@@ -12,14 +12,16 @@ type State = { live?: string; previous?: string };
 const state: State = (await Bun.file(stateFile).exists()) ? await Bun.file(stateFile).json() : {};
 const save = (next: State) => Bun.write(stateFile, JSON.stringify(next, null, 2) + "\n");
 
-const [LIVE, TEST] = [{ name: "launch-readiness-live", port: 3000 }, { name: "launch-readiness-test", port: 3001 }];
+// The live version keeps its measurements when a new version replaces it. The test version gets its own, thrown away after.
+const LIVE = { name: "launch-readiness-live", port: 3000, metrics: ["-v", "launch-readiness-metrics:/metrics"] };
+const TEST = { name: "launch-readiness-test", port: 3001, metrics: ["--tmpfs", "/metrics:mode=1777"] };
 const seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(1)} seconds`;
 const stop = (name: string) => $`docker rm -f ${name}`.quiet().nothrow();
 
-async function start({ name, port }: typeof LIVE, version: string) {
+async function start({ name, port, metrics }: typeof LIVE, version: string) {
   await stop(name);
   // Read-only, and with no extra rights. The key is passed by name, so it never shows in the command.
-  await $`docker run -d --name ${name} -p 127.0.0.1:${port}:3000 -e GEMINI_API_KEY --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 1g launch-readiness:${version}`.quiet();
+  await $`docker run -d --name ${name} -p 127.0.0.1:${port}:3000 -e GEMINI_API_KEY ${metrics} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 1g launch-readiness:${version}`.quiet();
 }
 
 /** Wait for the health check, then ask for a brief whose answer we know. Returns what is wrong, or nothing. */

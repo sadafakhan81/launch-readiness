@@ -2,7 +2,7 @@
 
 Given a launch or change plan, find similar past incidents and produce a cited readiness brief: the risks the plan repeats, the checks to run, and "no relevant precedent found" when that is the truth. A person makes the go/no-go call.
 
-**Status: records, search, risk brief, final test and a tested container done. It is not online. Observability next.** 33 past incidents are checked and keyword search works. See [an example brief](examples/plan-01.md). Scores are below.
+**Status: records, search, risk brief, final test and a tested container done. It has monitoring. It is not online.** 33 past incidents are checked and keyword search works. See [an example brief](examples/plan-01.md). Scores are below.
 
 ## Plan
 
@@ -111,7 +111,7 @@ With Docker running and `GEMINI_API_KEY` set:
 
 On a network that needs its own certificate, set `DOCKER_BUILD_ARGS="--secret id=ca,src=<certificate file>"`.
 
-The container runs read-only, without admin rights, and never writes a launch plan to disk. New plans are capped at 9 a day (`BRIEFS_PER_DAY`), because the free model allows 20 calls a day and a brief needs up to 2. The count restarts with the container.
+The container runs read-only, without admin rights, and never writes a launch plan to disk. New plans are capped at 9 a day (`BRIEFS_PER_DAY`), because the free model allows 20 calls a day and a brief needs up to 2. The measurements and the daily count are kept in a Docker volume, so they survive a release.
 
 `/health` checks that the records are loaded, the search model runs and a model key is set. It does not check that the key works, because that would use up the daily limit.
 
@@ -125,6 +125,29 @@ The container runs read-only, without admin rights, and never writes a launch pl
 | v4 | Same as v3, forced live without tests | `/health` said healthy while briefs were wrong. Rolled back in 0.9 seconds, with about half a second of no answer |
 
 A health check shows that the app is running, not that its answers are right, so a release needs both checks.
+
+## Watching it
+
+Open `/monitor` on the running app. For every request it records how long each step took, how many model calls and tokens it used, and what kind of problem there was. **It never stores the launch plan or the brief.**
+
+| Alert | When it fires | What to do |
+| --- | --- | --- |
+| Briefs may be wrong | A known example, checked at startup and every 5 minutes, stops citing the right outage | `bun run rollback` |
+| No brief | 2 of the last 5 new plans failed | Check the model provider, and the last release |
+| Slow | 2 of the last 5 new plans took longer than 20 seconds | See which step grew on `/monitor` |
+| Daily limit | 16 of the 20 free calls to one model are used | Wait for midnight Pacific time, or pay for more |
+
+Targets: 95% of new plans get a brief, within 20 seconds. I chose both; no users have asked for them yet.
+
+**First measurements, December 25, 2026:** 6 made-up plans, all answered. Typical time 5.7 seconds, slowest 8.5. The first model took about two thirds of the time. A brief would cost about 0.4 cents at paid prices (an estimate from price trackers, not from a bill). Six plans are too few for a P95, so the page shows the slowest one until there are 20.
+
+**Alert drill, same day, with a stand-in for the model:** making it slow raised the slow alert, breaking it raised the no-brief alert, and both cleared after recovery. Releasing the v4 bug again raised the wrong-briefs alert at startup.
+
+What it does not do yet:
+
+- Alerts show on the page and in the log. Nobody gets a message.
+- The known example uses a saved model answer. It catches a bad release, but not a model that gets worse over time.
+- The daily count covers this app only, not other uses of the same key.
 
 ## Writing a launch plan
 

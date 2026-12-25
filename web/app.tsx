@@ -130,7 +130,7 @@ function App() {
               ))}
             </ol>
             <footer className="mt-4 border-t border-slate-200 pt-5 text-slate-700 dark:border-slate-700 dark:text-slate-300">
-              Searched {brief.searched} past incidents{brief.before && ` from before ${when(brief.before)}`}. AI drafted this brief and it misses risks: in its final test it found 3 of 12 relevant outages. A person makes the go or no-go call.
+              Searched {brief.searched} past incidents{brief.before && ` from before ${when(brief.before)}`}. AI drafted this brief and it misses risks: in its final test it found 3 of 12 relevant outages. A person makes the go or no-go call. <a href="/monitor" className={`rounded-sm underline underline-offset-4 ${focus}`}>How this tool is running</a>
             </footer>
           </article>
         )}

@@ -1,4 +1,5 @@
 import { path, writeJson } from "./files.ts";
+import { noteCall } from "./trace.ts";
 
 /** One structured call to a model: Gemini (has a free tier), or OpenAI if only OPENAI_API_KEY is set. */
 export const MAX_CHARS = 60_000;
@@ -57,6 +58,8 @@ function geminiCall(model: string, name: string, schema: unknown, system: string
 export async function ask<T>(name: string, properties: Record<string, unknown>, system: string, user: string, model = modelName()): Promise<T> {
   const schema = { type: "object", additionalProperties: false, required: Object.keys(properties), properties };
   const call = gemini() ? geminiCall(model, name, schema, system, user) : openaiCall(name, schema, system, user);
+  const used = gemini() ? model : modelName();
+  const failed = () => noteCall({ model: used, input: 0, output: 0, ok: false });
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(call.url, {
       method: "POST",
@@ -64,11 +67,13 @@ export async function ask<T>(name: string, properties: Record<string, unknown>, 
       headers: { "content-type": "application/json", ...call.headers },
       body: JSON.stringify(call.body),
     }).catch((e) => {
+      failed();
       if (e.name !== "TimeoutError" || attempt >= 3) throw e;
       console.error("  The model took too long, trying again...");
     });
     if (!res) continue;
     if (!res.ok) {
+      failed();
       const error = await res.text();
       // "Slow down" and "busy" are worth waiting for. "Out of credit" and "daily limit" are not.
       const wait = res.status === 503 || (res.status === 429 && !/insufficient_quota|PerDay/.test(error));
@@ -79,7 +84,11 @@ export async function ask<T>(name: string, properties: Record<string, unknown>, 
       }
       throw new Error(`HTTP ${res.status}: ${error.slice(0, 300)}`);
     }
-    const answer = call.read(await res.json());
+    const reply = (await res.json()) as any;
+    const tokens = reply.usage ?? {}; // total includes the hidden "thinking", which is billed as output
+    const input = tokens.prompt_tokens ?? tokens.input_tokens ?? 0;
+    noteCall({ model: used, input, output: Math.max(0, (tokens.total_tokens ?? input) - input), ok: true });
+    const answer = call.read(reply);
     if (!answer) throw new Error("the model returned no answer");
     return JSON.parse(answer);
   }

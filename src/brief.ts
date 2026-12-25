@@ -5,6 +5,7 @@
 import { isDate, readJsonDir, type Incident, type Plan } from "./files.ts";
 import { savedAsk, smallModel } from "./llm.ts";
 import { review, type Finding } from "./review.ts";
+import { span } from "./trace.ts";
 
 export const MOST = 3;
 type Pick = { finding: number; reason: string; match: "strong" | "weak"; question: string };
@@ -43,7 +44,7 @@ export async function risks(incidents: Incident[], plan: string, before?: string
     trigger: f.incident.trigger, rootCause: f.incident.rootCause, missingSafeguard: f.incident.missingSafeguard,
   }));
   const user = `<plan>\n${plan}\n</plan>\n\n<findings>\n${JSON.stringify(list, null, 1)}\n</findings>`;
-  const { picks } = await savedAsk<{ picks: Pick[] }>("picks", { picks: { type: "array", items: item } }, PROMPT, user, smallModel());
+  const { picks } = await span("cut", () => savedAsk<{ picks: Pick[] }>("picks", { picks: { type: "array", items: item } }, PROMPT, user, smallModel()));
   return choose(picks, findings);
 }
 

@@ -25,9 +25,9 @@ export async function embed(texts: string[]): Promise<number[][]> {
 
 async function freeModel(texts: string[]): Promise<number[][]> {
   const python = process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
-  const p = Bun.spawn([python, join(import.meta.dir, "../tools/embed.py")], { stdin: new Blob([JSON.stringify(texts)]), stdout: "pipe", stderr: "inherit" });
-  const out = await new Response(p.stdout).text();
-  if (await p.exited) throw new Error("The free model did not run. Install what it needs with: python -m pip install onnxruntime tokenizers numpy");
+  const p = Bun.spawn([python, join(import.meta.dir, "../tools/embed.py")], { stdin: new Blob([JSON.stringify(texts)]), stdout: "pipe", stderr: "pipe" });
+  const [out, problem] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
+  if (await p.exited) throw new Error(`The free model did not run (${problem.trim().split("\n").at(-1) || "no reason given"}). Install what it needs with: python -m pip install onnxruntime tokenizers numpy`);
   return JSON.parse(out);
 }
 

@@ -6,6 +6,7 @@
 import { isDate, readJsonDir, type Incident } from "./files.ts";
 import { savedAsk } from "./llm.ts";
 import { searchByMeaning } from "./search.ts";
+import { span } from "./trace.ts";
 
 const CANDIDATES = 10;
 type Ruling = { incident: number; reason: string; planWords: string; risk: string; applies: boolean };
@@ -45,13 +46,13 @@ const item = {
 };
 
 export async function review(incidents: Incident[], plan: string, before?: string): Promise<Finding[]> {
-  const candidates = (await searchByMeaning(incidents, plan, { before, limit: CANDIDATES })).map((h) => h.incident);
+  const candidates = (await span("search", () => searchByMeaning(incidents, plan, { before, limit: CANDIDATES }))).map((h) => h.incident);
   if (!candidates.length) return [];
   // No company names or dates, so the model has to judge the failure and not the reputation.
   const list = candidates.map((i, n) => ({ incident: n + 1, trigger: i.trigger, rootCause: i.rootCause, missingSafeguard: i.missingSafeguard }));
   const user = `<plan>\n${plan}\n</plan>\n\n<incidents>\n${JSON.stringify(list, null, 1)}\n</incidents>`;
 
-  const { rulings } = await savedAsk<{ rulings: Ruling[] }>("rulings", { rulings: { type: "array", items: item } }, PROMPT, user);
+  const { rulings } = await span("review", () => savedAsk<{ rulings: Ruling[] }>("rulings", { rulings: { type: "array", items: item } }, PROMPT, user));
   return accept(rulings, candidates, plan);
 }
 

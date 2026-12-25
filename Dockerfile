@@ -17,7 +17,8 @@ COPY src src
 COPY public public
 ARG VERSION=dev
 # KEEP_NOTHING: never write anyone's launch plan to disk
-ENV VERSION=$VERSION KEEP_NOTHING=1 PYTHON=python PYTHONDONTWRITEBYTECODE=1 PORT=3000
+RUN mkdir /metrics && chown nobody /metrics
+ENV VERSION=$VERSION METRICS_DB=/metrics/metrics.db KEEP_NOTHING=1 PYTHON=python PYTHONDONTWRITEBYTECODE=1 PORT=3000
 USER nobody
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
