@@ -130,7 +130,9 @@ function App() {
               ))}
             </ol>
             <footer className="mt-4 border-t border-slate-200 pt-5 text-slate-700 dark:border-slate-700 dark:text-slate-300">
-              Searched {brief.searched} past incidents{brief.before && ` from before ${when(brief.before)}`}. AI drafted this brief and it misses risks: in its final test it found 3 of 12 relevant outages. A person makes the go or no-go call. <a href="/monitor" className={`rounded-sm underline underline-offset-4 ${focus}`}>How this tool is running</a>
+              <p>{brief.before ? `This example only searched the ${brief.searched} outages from before ${when(brief.before)}, because that is all a team could have known then.` : `Searched ${brief.searched} past outages.`}</p>
+              <p className="mt-2">AI drafted this brief, and it misses risks. In a separate test on 5 other plans, it found 3 of the 12 outages it should have. A person makes the go or no-go call.</p>
+              <p className="mt-2"><a href="/monitor" className={`rounded-sm underline underline-offset-4 ${focus}`}>How this tool is running</a></p>
             </footer>
           </article>
         )}
